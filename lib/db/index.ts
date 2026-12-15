@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { eq, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { env } from "../config/env";
+import { connect, serverFor } from "./connect";
 import * as schema from "./schema";
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
@@ -11,11 +12,10 @@ const g = globalThis as unknown as { __anchorlineDb?: Promise<Db> };
 
 async function open(): Promise<Db> {
   const e = env();
-  if (e.DATABASE_URL) {
-    const [{ default: postgres }, { drizzle }] = await Promise.all([import("postgres"), import("drizzle-orm/postgres-js")]);
-    // prepare:false because Supabase's transaction pooler does not support prepared statements.
-    const client = postgres(e.DATABASE_URL, { prepare: false, max: 5, idle_timeout: 20, connect_timeout: 10 });
-    return drizzle(client, { schema }) as unknown as Db;
+  const server = serverFor(e);
+  if (server) {
+    const { drizzle } = await import("drizzle-orm/postgres-js");
+    return drizzle(connect(server, 5), { schema }) as unknown as Db;
   }
   if (!e.MOCK_MODE) throw new Error("DATABASE_URL is required when MOCK_MODE=false");
   // Mock mode without a database: an embedded Postgres, with the same migrations as production.

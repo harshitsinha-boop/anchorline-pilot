@@ -15,6 +15,7 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
+    "start-timer": "tsx scripts/start-timer.ts",
     "doctor": "tsx scripts/doctor.ts",
     "seed-demo": "tsx scripts/seed-demo.ts",
     "reset-demo": "tsx scripts/reset-demo.ts",

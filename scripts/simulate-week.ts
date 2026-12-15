@@ -7,6 +7,8 @@ import { getDb, kvGet } from "../lib/db";
 import { emails, snapshots, sources, trades } from "../lib/db/schema";
 import { getAudit } from "../lib/jobs/audit";
 import { mockSessions } from "../lib/mock/world";
+import { isLocalHost } from "../lib/db/connect";
+import { acquireLease, releaseLease } from "../lib/jobs/scheduler";
 import { listRuleVersions } from "../lib/rules";
 import { simulate } from "../lib/sim";
 import { etDate } from "../lib/time/et";
@@ -14,7 +16,10 @@ import { etDate } from "../lib/time/et";
 // Settings are read when used, not on import, so setting them here is early enough.
 process.env.MOCK_MODE = "true";
 process.env.PGLITE_DIR ??= "memory";
-process.env.DATABASE_URL = "";
+// CI points this at a throwaway Postgres, to run the same driver as production. Any other host is refused.
+const testDb = process.env.TEST_DATABASE_URL ?? "";
+if (testDb && !isLocalHost(testDb)) throw new Error("TEST_DATABASE_URL must be on this machine: the simulation fills the database with fictional rows");
+process.env.DATABASE_URL = testDb;
 
 async function main(): Promise<number> {
   const verbose = process.argv.includes("--verbose");
@@ -52,13 +57,18 @@ async function main(): Promise<number> {
   fs.mkdirSync(outbox, { recursive: true });
   out.forEach((e, i) => fs.writeFileSync(path.join(outbox, `${String(i + 1).padStart(2, "0")}-${e.kind}-${etDate(e.receivedAt)}.html`), e.html ?? ""));
 
-  console.log(`\n${ticks} checks in ${((performance.now() - t0) / 1000).toFixed(0)}s`);
+  console.log(`\nDatabase: ${testDb ? "Postgres server" : "built in"}`);
+  console.log(`${ticks} checks in ${((performance.now() - t0) / 1000).toFixed(0)}s`);
   console.log(`Trades: ${closed.length} completed, ${tr.filter((t) => t.status === "open").length} open, ${tr.filter((t) => t.status === "cancelled").length} never filled`);
   for (const t of closed) console.log(`  ${t.id.padEnd(24)} ${t.source.padEnd(14)} ${weight(t).toFixed(1).padStart(4)}%  ${(t.returnPct ?? 0).toFixed(2).padStart(6)}%  ${(t.exitReason ?? "").padEnd(12)} rules v${t.ruleVersionAtEntry}  ${t.verificationStatus}`);
   console.log(`Portfolio: $${snap.at(-1)?.equity.toFixed(0)}, Anand mode $${snap.at(-1)?.anandEquity?.toFixed(0)}`);
   console.log(`Source trust: ${src.filter((s) => Math.abs(s.trust - prior(s)) > 0.001).map((s) => `${s.key} ${prior(s).toFixed(2)} to ${s.trust.toFixed(2)}`).join(", ")}`);
   console.log("Emails received:");
   for (const e of inbound) console.log(`  ${e.fromAddr} "${e.subject}": ${e.classification}. ${e.actionTaken}`);
+
+  // Read back through the driver: a lease stored in the wrong shape would let two checks trade at once.
+  const oneAtATime = (await acquireLease("first")) && !(await acquireLease("second"));
+  await releaseLease("first");
 
   const size = (f: (t: (typeof tr)[number]) => boolean) => Math.max(0, ...tr.filter((t) => t.filledQty > 0 && f(t)).map(weight));
   const before = change ? size((t) => t.createdAt < change.effectiveAt) : 0;
@@ -77,6 +87,7 @@ async function main(): Promise<number> {
     ["mail sent only to the allowed address", out.every((e) => allowed.includes(e.toAddr))],
     ["source trust moved", src.some((s) => Math.abs(s.trust - prior(s)) > 0.02)],
     ["final report sent", em.some((e) => e.kind === "final") && !!(await kvGet("final"))],
+    ["only one check can run at a time", oneAtATime],
     ["no failed jobs", failures.length === 0, failures.slice(0, 3).join(" | ")],
   ];
   console.log("\nResult");

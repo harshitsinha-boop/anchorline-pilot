@@ -104,11 +104,11 @@ Keys go into Vercel and `.env.local` only. Never commit them.
 
 1. **Alpaca.** Create a new paper account with a $100,000 balance, then create its API keys. Alpaca no longer resets an old paper account, so use a fresh one. The starting balance is recorded on the first check.
 2. **Vercel.** Import this repository and add every variable in [`.env.example`](.env.example). Set `MOCK_MODE=false`, the real `APP_BASE_URL`, and a `SEC_USER_AGENT` with a real contact, such as `Anchorline Pilot name@example.com`, without angle brackets. Deploy, then make sure Deployment Protection is off for production so pages open without a login.
-3. **Database.** Put the same values in `.env.local` and run `npm run db:migrate`. Then run [`supabase/cron.sql`](supabase/cron.sql) in the Supabase SQL editor, following its first step to store the two secrets in Vault.
+3. **Database.** Put the same values in `.env.local` and run `npm run db:migrate`. Then run steps 2 and 3 of [`supabase/cron.sql`](supabase/cron.sql) in the Supabase SQL editor. The calls fail harmlessly until step 7.
 4. **Demo data.** Run `npm run reset-demo`. The live site shows no figures while demo rows exist.
 5. **Email.** In AgentMail, add a webhook for `message.received` that points to `/api/email/inbound`, and put its secret in `AGENTMAIL_WEBHOOK_SECRET`.
 6. **Doctor.** Run `npm run doctor` until nothing is red.
-7. **Timer.** Check on `/status` that the last check is recent. Add `APP_BASE_URL` and `CRON_SECRET` as GitHub repository secrets to switch on the backup. On a Vercel Pro plan, Vercel Cron can call `/api/tick` as well.
+7. **Timer.** Run `npm run start-timer`. It puts the address and `CRON_SECRET` in Supabase Vault, and the calls begin within five minutes. Check on `/status` that the last check is recent. Add `APP_BASE_URL` and `CRON_SECRET` as GitHub repository secrets to switch on the backup. On a Vercel Pro plan, Vercel Cron can call `/api/tick` as well.
 8. **Self-test.** Call `POST /api/admin/selftest` with the admin token. It runs from news to risk gate and cannot place an order.
 9. **Real email test.** Send a question from the control address and check that the answer arrives in the inbox and not in spam.
 10. **Look at it.** Open every page on a phone and a laptop in a private window.
@@ -128,13 +128,13 @@ Optional, before the first trade: `npm run seed-priors` sets starting trust from
 
 ## Tests
 
-`npm test` covers the risk gate, holiday and early-close calendars, the hard rules, email handling, the news readers, the routes and the trade pipeline. CI also runs the simulated week, a production build and two secret scans.
+`npm test` covers the risk gate, holiday and early-close calendars, the hard rules, email handling, the news readers, the routes and the trade pipeline. CI also runs the simulated week twice, once on the built-in database and once on a Postgres 17 server with the driver production uses, plus a production build and two secret scans.
 
 ## Known limits
 
 - **A few days prove little.** Twenty trades cannot show that the method works. The comparison with the S&P 500 is a fact about one week, not a forecast.
 - **Free prices.** Alpaca's free feed covers one exchange (IEX), so quotes can differ slightly from the whole market.
-- **Not yet run against live services.** Everything here was tested with the built-in mock and saved samples. Run the doctor and self-test before trusting it.
+- **Not yet run against live paid services.** Trading, Claude and email were tested with the built-in mock and saved samples. The public press-release and FDA feeds were read live. Run the doctor and self-test before trusting it.
 - **Some sources may refuse a server.** See [what was seen](docs/sources.md#what-was-seen-when-the-feeds-were-tested).
 - **Gaps.** A stop-loss limits a loss but cannot guarantee a price if a stock gaps down.
 - **Policy notes** are followed by judgement and not by code.

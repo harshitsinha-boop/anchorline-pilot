@@ -22,7 +22,7 @@ This switch can only stop trading. Starting again takes a `RESUME` email.
 
 | What you see | What to do |
 |---|---|
-| "The scheduler has not checked in" | In the Supabase SQL editor, run the three queries at the end of [`supabase/cron.sql`](../supabase/cron.sql). A 401 answer means `cron_secret` in Vault differs from `CRON_SECRET` in Vercel. Until it is fixed, run the "Backup tick" workflow by hand in GitHub |
+| "The scheduler has not checked in" | In the Supabase SQL editor, run the three queries at the end of [`supabase/cron.sql`](../supabase/cron.sql). A 401 answer means `cron_secret` in Vault differs from `CRON_SECRET` in Vercel. Put the right value in `.env.local` and run `npm run start-timer`. Until it is fixed, run the "Backup tick" workflow by hand in GitHub |
 | A job says "Failed" | The reason is beside it. A failed job is tried three times, then every ten minutes while its window is open |
 | A trade says "Mismatch" | Compare the order IDs on the trade card with Alpaca. The broker is right. Pause first if the cause is unclear |
 | "Position to look at" | Something is held at Alpaca that this system did not buy. Sell it there by hand. The system does not touch it |

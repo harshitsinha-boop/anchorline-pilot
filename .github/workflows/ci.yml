@@ -27,3 +27,35 @@ jobs:
         run: npm run secret-scan
       - name: Look for secrets in the whole history
         run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo --redact --no-banner
+  postgres:
+    # The built-in database is close to Postgres but uses another driver. This is the one production uses.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      MOCK_MODE: "true"
+      TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Migrations, then again to prove a repeat is harmless
+        run: |
+          export DATABASE_URL="$TEST_DATABASE_URL"
+          npm run db:migrate
+          npm run db:migrate
+      - name: A whole simulated pilot week on a Postgres server
+        run: npm run simulate-week
+      - name: Doctor, then clear the demonstration rows
+        run: |
+          export DATABASE_URL="$TEST_DATABASE_URL"
+          npm run doctor
+          npm run reset-demo

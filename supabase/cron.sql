@@ -1,8 +1,8 @@
 -- Scheduler for the Anchorline pilot. Run once in the Supabase SQL editor, after the app is deployed.
 -- It is safe to run again: scheduling a job under an existing name replaces it.
 --
--- STEP 1. Store the two secrets in Supabase Vault (never in this file). In the dashboard: Project Settings > Vault,
--- or run these two lines by hand with your own values and do not save them anywhere:
+-- STEP 1. Store the two secrets in Supabase Vault (never in this file). `npm run start-timer` does it from .env.local,
+-- before or after the steps below. Or run these two lines by hand with your own values and do not save them anywhere:
 --   select vault.create_secret('https://YOUR-APP.vercel.app', 'app_base_url');
 --   select vault.create_secret('YOUR-CRON-SECRET', 'cron_secret');
 
