@@ -1,0 +1,7 @@
+# The tests use made-up keys to prove that real ones are hidden. `npm run secret-scan` still checks that folder.
+title = "Anchorline"
+[extend]
+useDefault = true
+[[allowlists]]
+description = "Made-up keys in tests"
+paths = ['''^tests/''']
