@@ -1,0 +1,24 @@
+# Backup for the Supabase timer. GitHub may start this late, so it is a safety net and not the main clock.
+# Needs two repository secrets: APP_BASE_URL and CRON_SECRET. Without them it does nothing.
+name: Backup tick
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: tick
+  cancel-in-progress: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Call the app
+        env:
+          URL: ${{ secrets.APP_BASE_URL }}
+          TOKEN: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$TOKEN" ]; then echo "Secrets are not set; nothing to do."; exit 0; fi
+          curl --fail --silent --show-error --max-time 300 --retry 2 --retry-delay 10 -o /dev/null -w "HTTP %{http_code}\n" \
+            -X POST "${URL%/}/api/tick" -H "Authorization: Bearer $TOKEN" -H "x-tick-source: github"

@@ -62,7 +62,8 @@ export const JOBS: Job[] = [
 /** Per-check rows pile up fast; three days are plenty for /status. */
 async function prune(): Promise<void> { await (await getDb()).delete(jobRuns).where(and(inArray(jobRuns.jobName, ["inbox", "ingest", "triage", "monitor", "audit", "costs", "heartbeat"]), eq(jobRuns.status, "ok"), lt(jobRuns.startedAt, addMin(now(), -3 * 1440)))); }
 
-/** Unique (job, key) makes a repeated tick harmless. Failures retry up to three times; a crashed run is picked up after five minutes. */
+const RETRY = { quick: 3, thenEveryMin: 10 } as const;
+/** Unique (job, key) makes a repeated tick harmless. Failures retry three times at once, then every ten minutes while the job is due; a crashed run is picked up after five minutes. */
 export async function runJob(j: Job, key: string, c: Ctx): Promise<{ ran: boolean; status?: string; detail?: string }> {
   const db = await getDb();
   const [fresh] = await db.insert(jobRuns).values({ jobName: j.name, runKey: key, startedAt: now(), status: "running" }).onConflictDoNothing().returning();
@@ -71,7 +72,9 @@ export async function runJob(j: Job, key: string, c: Ctx): Promise<{ ran: boolea
     const [old] = await db.select().from(jobRuns).where(and(eq(jobRuns.jobName, j.name), eq(jobRuns.runKey, key)));
     if (!old || old.status === "ok") return { ran: false };
     const stale = old.status === "running" && +now() - +old.startedAt > 5 * 60_000;
-    if (!(old.status === "continue" || (old.status === "failed" && old.attempts < 3) || (stale && old.attempts < 3))) return { ran: false };
+    // The spacing lets an outage pass without losing the day's report, and keeps a broken job from running on every check.
+    const rested = old.attempts < RETRY.quick || +now() - +(old.finishedAt ?? old.startedAt) >= RETRY.thenEveryMin * 60_000;
+    if (!(old.status === "continue" || ((old.status === "failed" || stale) && rested))) return { ran: false };
     [row] = await db.update(jobRuns).set({ status: "running", startedAt: now(), finishedAt: null, attempts: old.status === "continue" ? old.attempts : old.attempts + 1 }).where(and(eq(jobRuns.id, old.id), eq(jobRuns.status, old.status), eq(jobRuns.attempts, old.attempts))).returning();
     if (!row) return { ran: false };
   }

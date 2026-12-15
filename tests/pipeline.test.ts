@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getBroker } from "@/lib/broker";
 import type { MockBroker } from "@/lib/broker/mock";
 import type { Fill } from "@/lib/broker/types";
@@ -12,6 +12,7 @@ import { outcome } from "@/lib/jobs/learn";
 import { compareWithFills } from "@/lib/jobs/reconcile";
 import { tick } from "@/lib/jobs/scheduler";
 import { stubTriage } from "@/lib/llm/triage";
+import { getMailer } from "@/lib/email/mailer";
 import { blendTrust } from "@/lib/learning/trust";
 import { addRuleVersion, getRules } from "@/lib/rules";
 import { setNow } from "@/lib/time/clock";
@@ -106,6 +107,19 @@ describe("learning", () => {
     const p = blendTrust(base);
     expect(blendTrust({ ...base, tradeAlpha: 1 })).toBeGreaterThan(p); expect(blendTrust({ ...base, tradeBeta: 1 })).toBeLessThan(p);
     expect(blendTrust({ ...base, tradeAlpha: 1 }) - p).toBeGreaterThan(blendTrust({ ...base, shadowAlpha: 0.25 }) - p);
+  });
+});
+describe("an email outage at report time", () => {
+  it("keeps trying, and sends one report when the service is back", async () => {
+    fresh(); await morning("08:30");
+    const reports = async () => (await (await getDb()).select().from(emails).where(eq(emails.kind, "report"))).length;
+    const send = vi.spyOn(getMailer(), "send").mockRejectedValue(new Error("service unavailable"));
+    for (const t of ["08:45", "08:46", "08:47", "08:48", "08:50", "09:00", "09:10"]) { go("2026-12-14", t); await tick(); }
+    expect(send).toHaveBeenCalledTimes(5); // three at once, then ten minutes apart
+    expect(await reports()).toBe(0);
+    send.mockRestore();
+    for (const t of ["09:20", "09:25", "09:35"]) { go("2026-12-14", t); await tick(); }
+    expect(await reports()).toBe(1);
   });
 });
 describe("the report", () => {

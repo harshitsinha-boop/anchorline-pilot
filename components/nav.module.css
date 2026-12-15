@@ -10,5 +10,5 @@
 .sheet { position: absolute; top: calc(100% + 8px); left: 0; right: 0; padding: 8px; border-radius: 16px; background: #0d0818; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, .8); display: grid; grid-template-columns: 1fr 1fr; }
 .sheet a { padding: 13px 14px; border-radius: 10px; }
 .sheet a[aria-current] { background: rgba(147, 18, 255, .22); }
-@media (max-width: 899px), (orientation: portrait) { .nav { grid-template-columns: 1fr auto; } .menu, .cta { display: none; } .burger { display: grid; } }
-@media (min-width: 900px) and (orientation: landscape) { .sheet { display: none; } }
+@media (max-width: 899px) { .nav { grid-template-columns: 1fr auto; } .menu, .cta { display: none; } .burger { display: grid; } }
+@media (min-width: 900px) { .sheet { display: none; } }

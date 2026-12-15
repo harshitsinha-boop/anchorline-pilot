@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { PortfolioChart } from "@/components/charts";
 import { Shell } from "@/components/Shell";
 import { TradesTable } from "@/components/TradesTable";
@@ -29,7 +28,7 @@ export default async function Page() {
       <Card title="Positions at the broker" lead="Day three is the last day a stock may be held.">
         {a?.positions.length ? <div className={s.scroll}><table className={`${s.table} ${s.cards}`}><thead><tr><th>Stock</th><th className={s.num}>Shares</th><th className={s.num}>Share of portfolio</th><th className={s.num}>Gain or loss</th><th>Day held</th><th>Must be sold by</th></tr></thead><tbody>{a.positions.map((p) => <tr key={p.symbol}><td className={s.full}>{p.tradeId ? <To href={`/trades/${p.tradeId}`}>{p.symbol}</To> : p.symbol}</td><td data-l="Shares" className={s.num}>{p.qty}</td><td data-l="Share of portfolio" className={s.num}>{p.weightPct.toFixed(2)}%</td><td data-l="Gain or loss" className={`${s.num} ${tone(p.unrealized)}`}>{usd(p.unrealized)}</td><td data-l="Day held">{p.day === null ? "unknown" : `${p.day} of ${rules?.current.rules.max_hold_days ?? 3}`}</td><td data-l="Must be sold by">{p.deadline ? fmtBoth(new Date(p.deadline)) : "unknown"}</td></tr>)}</tbody></table></div> : <Empty>{a ? "Everything is in cash." : "No data yet."}</Empty>}
       </Card>
-      <Card title="Trades"><Suspense fallback={<Empty>Loading trades.</Empty>}><TradesTable rows={trades ?? []} /></Suspense></Card>
+      <Card title="Trades"><TradesTable rows={trades ?? []} /></Card>
       <Card title="What it costs to run" lead="Claude's usage is priced from the tokens each call reports. Monthly plans are divided by the days in the month.">
         {costs?.length ? <div className={s.scroll}><table className={`${s.table} ${s.cards}`}><thead><tr><th>Day</th><th>Claude, by model</th><th className={s.num}>Claude</th><th className={s.num}>Other services</th><th className={s.num}>Total</th><th className={s.num}>Per completed trade</th></tr></thead><tbody>{costs.map((c) => <tr key={c.date}><td className={s.full}>{fmtDay(c.date)}{c.estimated && <> <Tag>Estimate</Tag></>}</td><td data-l="Claude, by model">{c.byModel.length ? c.byModel.map((m) => <div key={m.model}>{m.model}: {m.calls} calls, ${m.usd.toFixed(3)}</div>) : "No calls"}</td><td data-l="Claude" className={s.num}>${c.llmUsd.toFixed(2)}</td><td data-l="Other services" className={s.num}>${(c.otherApiUsd + c.hostingUsd).toFixed(2)}</td><td data-l="Total" className={s.num}>${c.totalUsd.toFixed(2)}</td><td data-l="Per completed trade" className={s.num}>{c.costPerTrade === null ? "none closed" : `$${c.costPerTrade.toFixed(2)}`}</td></tr>)}</tbody></table></div> : <Empty />}
       </Card>

@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1912 1660" width="1912" height="1660" font-family="Inter, Helvetica Neue, Arial, sans-serif">
+<title>Component map of the Anchorline pilot</title><desc>One row for each part of the system, one column for each stage from trigger to output.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#5b4a78"/></marker></defs>
+<rect width="1912" height="1660" fill="#fff"/>
+<text x="24" y="44" font-size="26" font-weight="700" fill="#160a28">How one trade happens</text><text x="24" y="70" font-size="15" fill="#5d5568">Follow the numbers. Violet boxes are Claude. The green box is the review gate: code decides there, in place of a person.</text>
+<text x="285.0" y="103" font-size="15" font-weight="600" fill="#160a28" text-anchor="middle">Trigger</text>
+<text x="537.0" y="103" font-size="15" font-weight="600" fill="#160a28" text-anchor="middle">Input</text>
+<text x="799.0" y="103" font-size="15" font-weight="600" fill="#160a28" text-anchor="middle">Context</text>
+<text x="1071.0" y="103" font-size="15" font-weight="600" fill="#160a28" text-anchor="middle">Processing</text>
+<rect x="1294" y="82" width="270" height="1504" fill="#f7f1ff"/>
+<text x="1429.0" y="103" font-size="15" font-weight="600" fill="#160a28" text-anchor="middle">AI</text>
+<text x="1715.0" y="103" font-size="15" font-weight="600" fill="#160a28" text-anchor="middle">Output</text>
+<line x1="24" x2="1888" y1="112" y2="112" stroke="#ddd6e6"/>
+<text x="24" y="142" font-size="16" font-weight="700" fill="#160a28">Supabase</text>
+<text x="24" y="162" font-size="13" fill="#5d5568">database and timer</text>
+<line x1="24" x2="1888" y1="230" y2="230" stroke="#ddd6e6"/>
+<text x="24" y="260" font-size="16" font-weight="700" fill="#160a28">News sources</text>
+<text x="24" y="280" font-size="13" fill="#5d5568">public feeds</text>
+<line x1="24" x2="1888" y1="342" y2="342" stroke="#ddd6e6"/>
+<text x="24" y="372" font-size="16" font-weight="700" fill="#160a28">Code on Vercel</text>
+<text x="24" y="392" font-size="13" fill="#5d5568">the rules live here</text>
+<line x1="24" x2="1888" y1="902" y2="902" stroke="#ddd6e6"/>
+<text x="24" y="932" font-size="16" font-weight="700" fill="#160a28">Claude</text>
+<text x="24" y="952" font-size="13" fill="#5d5568">reads and writes,</text>
+<text x="24" y="969" font-size="13" fill="#5d5568">never trades</text>
+<line x1="24" x2="1888" y1="1228" y2="1228" stroke="#ddd6e6"/>
+<text x="24" y="1258" font-size="16" font-weight="700" fill="#160a28">Alpaca</text>
+<text x="24" y="1278" font-size="13" fill="#5d5568">paper account</text>
+<line x1="24" x2="1888" y1="1352" y2="1352" stroke="#ddd6e6"/>
+<text x="24" y="1382" font-size="16" font-weight="700" fill="#160a28">AgentMail</text>
+<text x="24" y="1402" font-size="13" fill="#5d5568">the system's inbox</text>
+<line x1="24" x2="1888" y1="1476" y2="1476" stroke="#ddd6e6"/>
+<text x="24" y="1506" font-size="16" font-weight="700" fill="#160a28">Dashboard</text>
+<text x="24" y="1526" font-size="13" fill="#5d5568">public pages</text>
+<line x1="24" x2="1888" y1="1586" y2="1586" stroke="#ddd6e6"/>
+<path d="M285.0 214.0 L285.0 362.0" fill="none" stroke="#fff" stroke-width="7"/><path d="M285.0 214.0 L285.0 362.0" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M398.0 426.0 L948.0 426.0" fill="none" stroke="#fff" stroke-width="7"/><path d="M398.0 426.0 L948.0 426.0" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M537.0 328.0 L537.0 388.0 L948.0 388.0" fill="none" stroke="#fff" stroke-width="7"/><path d="M537.0 328.0 L537.0 388.0 L948.0 388.0" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M799.0 214.0 L799.0 470.0" fill="none" stroke="#fff" stroke-width="7"/><path d="M799.0 214.0 L799.0 470.0" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M922.0 516.0 L948.0 516.0" fill="none" stroke="#fff" stroke-width="7"/><path d="M922.0 516.0 L948.0 516.0" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M491.8 1246.0 L491.8 516.0 L676.0 516.0" fill="none" stroke="#fff" stroke-width="7"/><path d="M491.8 1246.0 L491.8 516.0 L676.0 516.0" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1071.0 362.0 L1071.0 171.0 L1592.0 171.0" fill="none" stroke="#fff" stroke-width="7"/><path d="M1071.0 362.0 L1071.0 171.0 L1592.0 171.0" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1194.0 408.0 L1279.6 408.0 L1279.6 941.2 L1306.0 941.2" fill="none" stroke="#fff" stroke-width="7"/><path d="M1194.0 408.0 L1279.6 408.0 L1279.6 941.2 L1306.0 941.2" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1306.0 982.6 L1267.2 982.6 L1267.2 495.8 L1194.0 495.8" fill="none" stroke="#fff" stroke-width="7"/><path d="M1306.0 982.6 L1267.2 982.6 L1267.2 495.8 L1194.0 495.8" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1194.0 538.1 L1254.8 538.1 L1254.8 1045.2 L1306.0 1045.2" fill="none" stroke="#fff" stroke-width="7"/><path d="M1194.0 538.1 L1254.8 538.1 L1254.8 1045.2 L1306.0 1045.2" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1306.0 1086.6 L1242.4 1086.6 L1242.4 605.6 L1194.0 605.6" fill="none" stroke="#fff" stroke-width="7"/><path d="M1306.0 1086.6 L1242.4 1086.6 L1242.4 605.6 L1194.0 605.6" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1194.0 646.1 L1230.0 646.1 L1230.0 1272.4 L1592.0 1272.4" fill="none" stroke="#fff" stroke-width="7"/><path d="M1194.0 646.1 L1230.0 646.1 L1230.0 1272.4 L1592.0 1272.4" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1194.0 732.0 L1217.6 732.0 L1217.6 1309.4 L1592.0 1309.4" fill="none" stroke="#fff" stroke-width="7"/><path d="M1194.0 732.0 L1217.6 732.0 L1217.6 1309.4 L1592.0 1309.4" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M285.0 1370.0 L285.0 886.0" fill="none" stroke="#fff" stroke-width="7"/><path d="M285.0 1370.0 L285.0 886.0" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M398.0 840.0 L948.0 840.0" fill="none" stroke="#fff" stroke-width="7"/><path d="M398.0 840.0 L948.0 840.0" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1194.0 840.0 L1205.2 840.0 L1205.2 1414.0 L1592.0 1414.0" fill="none" stroke="#fff" stroke-width="7"/><path d="M1194.0 840.0 L1205.2 840.0 L1205.2 1414.0 L1592.0 1414.0" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1690.4 1246.0 L1690.4 1188.8 L1552.0 1188.8" fill="none" stroke="#fff" stroke-width="7"/><path d="M1690.4 1246.0 L1690.4 1188.8 L1552.0 1188.8" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1552.0 1151.0 L1860.0 1151.0 L1860.0 1414.0 L1838.0 1414.0" fill="none" stroke="#fff" stroke-width="7"/><path d="M1552.0 1151.0 L1860.0 1151.0 L1860.0 1414.0 L1838.0 1414.0" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M1838.0 171.0 L1884.0 171.0 L1884.0 1531.0 L1838.0 1531.0" fill="none" stroke="#fff" stroke-width="7"/><path d="M1838.0 171.0 L1884.0 171.0 L1884.0 1531.0 L1838.0 1531.0" fill="none" stroke="#5b4a78" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="172" y="128" width="226" height="86" rx="9" fill="#f5f3f8" stroke="#8d82a0" stroke-width="1.4"/>
+<circle cx="194" cy="149" r="12" fill="#3d3150"/><text x="194" y="153.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="214" y="154" font-size="15" font-weight="650" fill="#160a28">Timer</text>
+<text x="186" y="175" font-size="13" fill="#3f3650">Calls the app at least every</text>
+<text x="186" y="192" font-size="13" fill="#3f3650">five minutes</text>
+<rect x="676" y="128" width="246" height="86" rx="9" fill="#f5f3f8" stroke="#8d82a0" stroke-width="1.4"/>
+<text x="690" y="154" font-size="15" font-weight="650" fill="#160a28">What is already known</text>
+<text x="690" y="175" font-size="13" fill="#3f3650">Rules in force, positions, source</text>
+<text x="690" y="192" font-size="13" fill="#3f3650">trust, past lessons</text>
+<rect x="1592" y="128" width="246" height="86" rx="9" fill="#f5f3f8" stroke="#8d82a0" stroke-width="1.4"/>
+<text x="1606" y="154" font-size="15" font-weight="650" fill="#160a28">Every record</text>
+<text x="1606" y="175" font-size="13" fill="#3f3650">News, reasons, gate checks, orders,</text>
+<text x="1606" y="192" font-size="13" fill="#3f3650">emails, costs</text>
+<rect x="424" y="244" width="226" height="84" rx="9" fill="#f5f3f8" stroke="#8d82a0" stroke-width="1.4"/>
+<circle cx="446" cy="265" r="12" fill="#3d3150"/><text x="446" y="269.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="466" y="270" font-size="15" font-weight="650" fill="#160a28">Filings and news</text>
+<text x="438" y="291" font-size="13" fill="#3f3650">SEC, press wires, Alpaca News,</text>
+<text x="438" y="308" font-size="13" fill="#3f3650">Finnhub, economic dates</text>
+<rect x="172" y="362" width="226" height="84" rx="9" fill="#fff" stroke="#8d82a0" stroke-width="1.4"/>
+<text x="186" y="388" font-size="15" font-weight="650" fill="#160a28">/api/tick</text>
+<text x="186" y="409" font-size="13" fill="#3f3650">Works out which jobs are due in</text>
+<text x="186" y="426" font-size="13" fill="#3f3650">New York time</text>
+<rect x="948" y="362" width="246" height="92" rx="9" fill="#fff" stroke="#8d82a0" stroke-width="1.4"/>
+<circle cx="970" cy="383" r="12" fill="#3d3150"/><text x="970" y="387.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="990" y="388" font-size="15" font-weight="650" fill="#160a28">Clean and check</text>
+<text x="962" y="409" font-size="13" fill="#3f3650">Remove repeats, open the link, save</text>
+<text x="962" y="426" font-size="13" fill="#3f3650">the text and its SHA-256</text>
+<rect x="676" y="470" width="246" height="92" rx="9" fill="#fff" stroke="#8d82a0" stroke-width="1.4"/>
+<text x="690" y="496" font-size="15" font-weight="650" fill="#160a28">What Claude is shown</text>
+<text x="690" y="517" font-size="13" fill="#3f3650">The story, marked as data only,</text>
+<text x="690" y="534" font-size="13" fill="#3f3650">with price, rules, trust and</text>
+<text x="690" y="551" font-size="13" fill="#3f3650">lessons</text>
+<rect x="948" y="470" width="246" height="92" rx="9" fill="#fff" stroke="#8d82a0" stroke-width="1.4"/>
+<circle cx="970" cy="491" r="12" fill="#3d3150"/><text x="970" y="495.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="990" y="496" font-size="15" font-weight="650" fill="#160a28">Shortlist</text>
+<text x="962" y="517" font-size="13" fill="#3f3650">Rank by importance, trust and</text>
+<text x="962" y="534" font-size="13" fill="#3f3650">freshness. Drop thin or tiny stocks</text>
+<rect x="948" y="578" width="246" height="92" rx="9" fill="#dff5e3" stroke="#23863a" stroke-width="2.4"/>
+<circle cx="970" cy="599" r="12" fill="#23863a"/><text x="970" y="603.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<text x="990" y="604" font-size="15" font-weight="650" fill="#160a28">Risk gate: the review</text>
+<text x="962" y="625" font-size="13" fill="#3f3650">Twelve checks in code. One failure</text>
+<text x="962" y="642" font-size="13" fill="#3f3650">and no order can exist</text>
+<rect x="948" y="686" width="246" height="92" rx="9" fill="#fff" stroke="#8d82a0" stroke-width="1.4"/>
+<circle cx="970" cy="707" r="12" fill="#3d3150"/><text x="970" y="711.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">9</text>
+<text x="990" y="712" font-size="15" font-weight="650" fill="#160a28">Watch and sell</text>
+<text x="962" y="733" font-size="13" fill="#3f3650">Target, stop, broken reason, or the</text>
+<text x="962" y="750" font-size="13" fill="#3f3650">third trading day</text>
+<rect x="172" y="794" width="226" height="92" rx="9" fill="#fff" stroke="#8d82a0" stroke-width="1.4"/>
+<text x="186" y="820" font-size="15" font-weight="650" fill="#160a28">/api/email/inbound</text>
+<text x="186" y="841" font-size="13" fill="#3f3650">Checks the signature, then the</text>
+<text x="186" y="858" font-size="13" fill="#3f3650">sender&#x27;s address</text>
+<rect x="948" y="794" width="246" height="92" rx="9" fill="#fff" stroke="#8d82a0" stroke-width="1.4"/>
+<text x="962" y="820" font-size="15" font-weight="650" fill="#160a28">Rules by email</text>
+<text x="962" y="841" font-size="13" fill="#3f3650">Only Karthik is obeyed. Claude</text>
+<text x="962" y="858" font-size="13" fill="#3f3650">reads the request; code applies it</text>
+<rect x="1306" y="916" width="246" height="90" rx="9" fill="#ecdcff" stroke="#7a1cf8" stroke-width="1.4"/>
+<circle cx="1328" cy="937" r="12" fill="#7a1cf8"/><text x="1328" y="941.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="1348" y="942" font-size="15" font-weight="650" fill="#160a28">Rate the story</text>
+<text x="1320" y="963" font-size="13" fill="#3f3650">Haiku: event type, direction,</text>
+<text x="1320" y="980" font-size="13" fill="#3f3650">importance, ticker</text>
+<rect x="1306" y="1020" width="246" height="90" rx="9" fill="#ecdcff" stroke="#7a1cf8" stroke-width="1.4"/>
+<circle cx="1328" cy="1041" r="12" fill="#7a1cf8"/><text x="1328" y="1045.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="1348" y="1046" font-size="15" font-weight="650" fill="#160a28">Decide</text>
+<text x="1320" y="1067" font-size="13" fill="#3f3650">Sonnet: buy or skip, the reason, a</text>
+<text x="1320" y="1084" font-size="13" fill="#3f3650">word-for-word quote</text>
+<rect x="1306" y="1124" width="246" height="90" rx="9" fill="#ecdcff" stroke="#7a1cf8" stroke-width="1.4"/>
+<circle cx="1328" cy="1145" r="12" fill="#7a1cf8"/><text x="1328" y="1149.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">11</text>
+<text x="1348" y="1150" font-size="15" font-weight="650" fill="#160a28">Write and learn</text>
+<text x="1320" y="1171" font-size="13" fill="#3f3650">Lessons, the evening report,</text>
+<text x="1320" y="1188" font-size="13" fill="#3f3650">answers to questions</text>
+<rect x="424" y="1246" width="226" height="88" rx="9" fill="#f5f3f8" stroke="#8d82a0" stroke-width="1.4"/>
+<text x="438" y="1272" font-size="15" font-weight="650" fill="#160a28">Prices and account</text>
+<text x="438" y="1293" font-size="13" fill="#3f3650">Quotes, trading calendar, cash,</text>
+<text x="438" y="1310" font-size="13" fill="#3f3650">positions</text>
+<rect x="1592" y="1246" width="246" height="88" rx="9" fill="#f5f3f8" stroke="#8d82a0" stroke-width="1.4"/>
+<circle cx="1614" cy="1267" r="12" fill="#3d3150"/><text x="1614" y="1271.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">8</text>
+<text x="1634" y="1272" font-size="15" font-weight="650" fill="#160a28">Orders and fills</text>
+<text x="1606" y="1293" font-size="13" fill="#3f3650">Buy with target and stop attached.</text>
+<text x="1606" y="1310" font-size="13" fill="#3f3650">The order ID is the trade ID</text>
+<rect x="172" y="1370" width="226" height="88" rx="9" fill="#f5f3f8" stroke="#8d82a0" stroke-width="1.4"/>
+<text x="186" y="1396" font-size="15" font-weight="650" fill="#160a28">An email arrives</text>
+<text x="186" y="1417" font-size="13" fill="#3f3650">A signed webhook, with a check</text>
+<text x="186" y="1434" font-size="13" fill="#3f3650">every five minutes as backup</text>
+<rect x="1592" y="1370" width="246" height="88" rx="9" fill="#f5f3f8" stroke="#8d82a0" stroke-width="1.4"/>
+<circle cx="1614" cy="1391" r="12" fill="#3d3150"/><text x="1614" y="1395.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">12</text>
+<text x="1634" y="1396" font-size="15" font-weight="650" fill="#160a28">Report and replies</text>
+<text x="1606" y="1417" font-size="13" fill="#3f3650">7:15 PM in India, every trading day</text>
+<rect x="1592" y="1490" width="246" height="82" rx="9" fill="#f5f3f8" stroke="#8d82a0" stroke-width="1.4"/>
+<circle cx="1614" cy="1511" r="12" fill="#3d3150"/><text x="1614" y="1515.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">13</text>
+<text x="1634" y="1516" font-size="15" font-weight="650" fill="#160a28">Public dashboard</text>
+<text x="1606" y="1537" font-size="13" fill="#3f3650">Three views and a card for every</text>
+<text x="1606" y="1554" font-size="13" fill="#3f3650">trade. No login</text>
+<text x="24" y="1620" font-size="13.5" fill="#5d5568">10. After the close, code matches every trade to the broker's fills and updates how far each source is trusted. The new scores shape the next day's shortlist, sizes and gate.</text>
+</svg>

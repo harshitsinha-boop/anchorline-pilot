@@ -1,15 +1,15 @@
 "use client";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { TradeRow } from "@/lib/view/data";
 import s from "./ui.module.css";
 const pct = (x: number | null) => (x === null ? "no data" : `${x >= 0 ? "+" : "-"}${Math.abs(x).toFixed(2)}%`);
 const usd = (x: number | null) => (x === null ? "" : `${x < 0 ? "-" : "+"}$${Math.abs(x).toFixed(0)}`);
 type Key = "boughtAt" | "ticker" | "source" | "ret" | "soldAt";
 export function TradesTable({ rows }: { rows: TradeRow[] }) {
-  const q0 = useSearchParams().get("q") ?? "";
-  const [q, setQ] = useState(q0), [st, setSt] = useState("all"), [src, setSrc] = useState("all"), [sort, setSort] = useState<{ k: Key; up: boolean }>({ k: "boughtAt", up: false });
+  const [q, setQ] = useState(""), [st, setSt] = useState("all"), [src, setSrc] = useState("all"), [sort, setSort] = useState<{ k: Key; up: boolean }>({ k: "boughtAt", up: false });
+  // Read after load, so the whole table is already in the page that the server sends.
+  useEffect(() => { const v = new URLSearchParams(location.search).get("q"); if (v) setQ(v); }, []);
   const names = useMemo(() => [...new Map(rows.map((r) => [r.source, r.sourceName]))], [rows]);
   const list = useMemo(() => {
     const n = q.trim().toLowerCase();

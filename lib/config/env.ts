@@ -25,7 +25,7 @@ const schema = z.object({
   REPORT_TO: def("squad_1@pg27.mesaschool.co"),
   FINNHUB_API_KEY: opt, FRED_API_KEY: opt, SEC_USER_AGENT: opt,
   CRON_SECRET: opt, ADMIN_TOKEN: opt,
-  GITHUB_REPO_URL: opt, ELEVENLABS_API_KEY: opt, ELEVENLABS_VOICE_ID: opt, HEALTHCHECKS_PING_URL: opt,
+  GITHUB_REPO_URL: opt, HEALTHCHECKS_PING_URL: opt,
   PLAN_USD_VERCEL: num(0), PLAN_USD_SUPABASE: num(0), PLAN_USD_AGENTMAIL: num(0), PLAN_USD_FINNHUB: num(0),
 }).refine((e) => e.PILOT_START <= e.PILOT_END, { message: "PILOT_START must not be after PILOT_END" });
 
@@ -42,7 +42,7 @@ export const isMock = () => env().MOCK_MODE;
 export const SECRET_KEYS = [
   "DATABASE_URL", "DATABASE_URL_DIRECT", "SUPABASE_SERVICE_ROLE_KEY", "ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY",
   "ANTHROPIC_API_KEY", "AGENTMAIL_API_KEY", "AGENTMAIL_WEBHOOK_SECRET", "FINNHUB_API_KEY", "FRED_API_KEY", "CRON_SECRET",
-  "ADMIN_TOKEN", "ELEVENLABS_API_KEY", "HEALTHCHECKS_PING_URL",
+  "ADMIN_TOKEN", "HEALTHCHECKS_PING_URL",
 ] as const;
 
 /** Last line of defence: strips any configured secret, and anything key-shaped, from outgoing text. */
