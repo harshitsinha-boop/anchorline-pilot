@@ -8,6 +8,7 @@ All work was done on 15 December 2026.
 - CI runs lint, types, tests, the simulated week, a build and two secret scans. A GitHub workflow backs up the Supabase timer.
 - A failed job now keeps trying every ten minutes while it is due. Before, three quick failures could lose the day's report.
 - The trades table is in the page the server sends, so it can be read without scripts.
+- Deployed to Vercel and created the Supabase tables and timer. The app needs only one database connection string to run.
 - Removed two unused voice settings. The optional spoken brief was not built.
 
 ## P8: verify and status

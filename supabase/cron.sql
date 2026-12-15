@@ -7,7 +7,7 @@
 --   select vault.create_secret('YOUR-CRON-SECRET', 'cron_secret');
 
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions;
 
 -- STEP 2. One function reads the secrets at call time, so they never appear in cron.job.
 create schema if not exists private;
