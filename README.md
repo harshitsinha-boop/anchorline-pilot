@@ -18,7 +18,7 @@ A learning exercise with no real money. Nothing here is investment advice.
 
 | | |
 |---|---|
-| Dashboard | *Add the Vercel address here after deploying* |
+| Dashboard | https://anchorline-pilot-opal.vercel.app |
 | Email address of the system | *Add the AgentMail address here* |
 
 Pages, with no login: `/` overview, `/karthik`, `/family/family-01`, `/owner`, `/trades`, `/ideas`, `/rules`, `/inbox`, `/sources`, `/status`, `/verify`.
@@ -76,7 +76,7 @@ When a trade closes, the source behind it gains or loses trust. Stories that wer
 
 ## Try it without any keys
 
-Needs Node 22 or newer.
+Needs Node 24.
 
 ```bash
 npm ci
