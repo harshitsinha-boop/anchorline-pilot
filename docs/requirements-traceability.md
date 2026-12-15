@@ -19,7 +19,7 @@ Every requirement in it is listed here with the phase and the code that delivers
 | R10 | Every position is sold within three trading days | P1, P4 | `computeDeadline()`; `exits` job; overdue safety net in `monitor` |
 | R11 | No single stock above 10% of the portfolio | P4 | Gate check 5; drift trim in `lib/jobs/compliance.ts` |
 | R12 | The account never runs out of cash | P4 | Gate check 6: sized from `cash`, with a floor and a 1% buffer |
-| R13 | At least 20 completed trades by the end | P4, P7 | Pace tracker (`lib/jobs/pace.ts`); widens the funnel, never lowers the bar |
+| R13 | At least 20 completed trades by the end | P4, P7 | Pace tracker (`getPace` in `lib/jobs/portfolio.ts`); widens the funnel, never lowers the bar |
 | R14 | A trade without a good reason is worse than no trade; a quiet day is fine | P3, P4 | Conviction and trust floors; SKIPs stored on `/ideas` |
 | R15 | Every trade has a written reason someone can check later, including the news it came from | P2–P4, P7 | Saved excerpt + SHA-256 + URL + link check; thesis and verbatim evidence quote |
 | R16 | The system chooses which public news and filings to follow | P2, P9 | `lib/config/sources.ts`, `docs/sources.md` |

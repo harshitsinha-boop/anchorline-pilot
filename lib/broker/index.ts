@@ -7,10 +7,11 @@ import { AlpacaBroker } from "./alpaca";
 import { MockBroker } from "./mock";
 import type { Broker } from "./types";
 
-let inst: Broker | null = null;
+// On globalThis so that route handlers and pages, which are bundled apart, share one instance.
+const g = globalThis as unknown as { __anchorlineBroker?: Broker };
 let cal: { key: string; at: number; sessions: Session[] } | null = null;
-export function getBroker(): Broker { return (inst ??= isMock() ? new MockBroker() : new AlpacaBroker()); }
-export function resetBroker(): void { inst = null; cal = null; }
+export function getBroker(): Broker { return (g.__anchorlineBroker ??= isMock() ? new MockBroker() : new AlpacaBroker()); }
+export function resetBroker(): void { g.__anchorlineBroker = undefined; cal = null; }
 
 /** Trading sessions from two weeks before the pilot to a month after it, cached for an hour. */
 export async function getSessions(): Promise<Session[]> {

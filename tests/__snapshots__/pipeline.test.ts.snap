@@ -1,0 +1,197 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the report > keeps its shape 1`] = `
+"[
+ {
+  "p": [
+   {
+    "text": "$100,000",
+    "bold": true
+   },
+   " in the portfolio. ",
+   "Since the start ",
+   {
+    "text": "+0.00%"
+   },
+   ", against +0.00% for the S&P 500."
+  ]
+ },
+ {
+  "note": [
+   "Nothing was bought or sold since the last report."
+  ]
+ },
+ {
+  "h": "Planned for today's open (8)"
+ },
+ {
+  "p": [
+   "Each is checked again at fresh prices before an order is placed."
+  ]
+ },
+ {
+  "list": [
+   [
+    {
+     "text": "LMNX",
+     "bold": true
+    },
+    ", about 5.8%. This is an earnings beat with specific figures, and the stock has moved only 2.5% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+    {
+     "text": "SEC EDGAR 8-K filings",
+     "href": "https://example.com/mock-news/sec_8k-LMNX-2026-12-14T12%3A32"
+    }
+   ],
+   [
+    {
+     "text": "QCLD",
+     "bold": true
+    },
+    ", about 5.7%. This is a raised outlook with specific figures, and the stock has moved only 1.8% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+    {
+     "text": "SEC EDGAR 8-K filings",
+     "href": "https://example.com/mock-news/sec_8k-QCLD-2026-12-14T10%3A38"
+    }
+   ],
+   [
+    {
+     "text": "TRSS",
+     "bold": true
+    },
+    ", about 5.4%. This is a drug or device approval with specific figures, and the stock has moved only 2.0% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+    {
+     "text": "PR Newswire",
+     "href": "https://example.com/mock-news/prnewswire-TRSS-2026-12-14T11%3A54"
+    }
+   ],
+   [
+    {
+     "text": "NWRB",
+     "bold": true
+    },
+    ", about 5.7%. This is an earnings beat with specific figures, and the stock has moved only 0.6% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+    {
+     "text": "SEC EDGAR 8-K filings",
+     "href": "https://example.com/mock-news/sec_8k-NWRB-2026-12-14T10%3A00"
+    }
+   ],
+   [
+    {
+     "text": "HLXB",
+     "bold": true
+    },
+    ", about 5.4%. This is a contract win with specific figures, and the stock has moved only 2.5% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+    {
+     "text": "GlobeNewswire",
+     "href": "https://example.com/mock-news/globenewswire-HLXB-2026-12-14T10%3A19"
+    }
+   ],
+   [
+    {
+     "text": "PLMT",
+     "bold": true
+    },
+    ", about 5.4%. This is insider buying with specific figures, and the stock has moved only 0.9% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+    {
+     "text": "SEC EDGAR Form 4 insider trades",
+     "href": "https://example.com/mock-news/sec_form4-PLMT-2026-12-14T11%3A35"
+    }
+   ],
+   [
+    {
+     "text": "ORBL",
+     "bold": true
+    },
+    ", about 5.5%. This is a share buyback with specific figures, and the stock has moved only 2.5% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+    {
+     "text": "SEC EDGAR 8-K filings",
+     "href": "https://example.com/mock-news/sec_8k-ORBL-2026-12-14T11%3A16"
+    }
+   ],
+   [
+    {
+     "text": "VRDN",
+     "bold": true
+    },
+    ", about 4.7%. This is an analyst upgrade with specific figures, and the stock has moved only 1.2% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+    {
+     "text": "Finnhub company news",
+     "href": "https://example.com/mock-news/finnhub-VRDN-2026-12-14T10%3A57"
+    }
+   ]
+  ]
+ },
+ {
+  "h": "Ideas we did not trade"
+ },
+ {
+  "list": [
+   [
+    {
+     "text": "CMPS",
+     "bold": true
+    },
+    ": ",
+    {
+     "text": "Compass Freight says new platform signed its first three large customers",
+     "href": "https://example.com/mock-news/finnhub-CMPS-2026-12-14T12%3A13"
+    },
+    ". Risk gate: number of positions was 8 open, 8 new today, needs under 10 open and 8 new a day"
+   ]
+  ]
+ },
+ {
+  "h": "Rules in force"
+ },
+ {
+  "p": [
+   "Version 1. No stock above 10% (new positions up to 8%), at least 15% in cash, sold within 3 trading days, at most 10 positions."
+  ]
+ },
+ {
+  "h": "Progress and running"
+ },
+ {
+  "rows": [
+   [
+    "Completed trades",
+    "0 of 20, 4.0 a day needed"
+   ],
+   [
+    "Cost of the last trading day",
+    "no data yet"
+   ],
+   [
+    "Rule breaches found at the broker",
+    "0"
+   ],
+   [
+    "Today's economic releases",
+    "none on our calendar"
+   ],
+   [
+    "System",
+    "all jobs and sources healthy"
+   ]
+  ]
+ },
+ {
+  "p": [
+   {
+    "text": "Full detail for Karthik",
+    "href": "http://localhost:3000/karthik"
+   },
+   " · ",
+   {
+    "text": "Summary for Mr Anand",
+    "href": "http://localhost:3000/owner"
+   },
+   " · ",
+   {
+    "text": "A family's share",
+    "href": "http://localhost:3000/family/family-01"
+   }
+  ]
+ }
+]"
+`;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Rules } from "../config/rules";
+import { eventLabel, type Rules } from "../config/rules";
 import type { NewsEvent, Trade } from "../db/schema";
 import type { MacroRelease } from "../news/macro";
 import { quoteInText } from "../news/text";
@@ -42,10 +42,10 @@ export function stubDecide(c: Candidate): Decision {
   const m = (e.materiality ?? 0) * 0.6 + (e.novelty ?? 0) * 0.2 + c.trust * 0.2;
   const gap = e.priceSnap?.pctChange ?? 0;
   const buy = e.direction === "bullish" && e.eventType !== "acquisition_target" && m >= 0.56 && gap < 8;
-  const kind = (e.eventType ?? "other").replaceAll("_", " ");
+  const kind = eventLabel(e.eventType);
   return {
     event_id: e.id, ticker: e.tickers[0]!, action: buy ? "BUY" : "SKIP",
-    thesis: buy ? `This is a ${kind} with specific figures, and the stock has moved only ${gap.toFixed(1)}% since the last close. News of this size usually takes more than one session to be fully reflected in the price.` : e.eventType === "acquisition_target" ? "The company is being bought for cash, so its price is pinned to the deal and there is little left to gain." : `The ${kind} is not strong enough to expect a move beyond normal daily noise.`,
+    thesis: buy ? `This is ${kind} with specific figures, and the stock has moved only ${gap.toFixed(1)}% since the last close. News of this size usually takes more than one session to be fully reflected in the price.` : e.eventType === "acquisition_target" ? "The company is being bought for cash, so its price is pinned to the deal and there is little left to gain." : `This is ${kind}, and it is not strong enough to expect a move beyond normal daily noise.`,
     evidence_quote: firstSentence(e.excerpt), what_would_prove_wrong: buy ? "The stock falls below its pre-announcement price on heavy volume, or the company qualifies the statement." : "The stock moves sharply on this news despite our view.",
     expected_move_pct: buy ? 3 + m * 4 : 0.5, horizon_days: 3, conviction: Math.min(0.9, buy ? 0.45 + m * 0.45 : 0.4), stop_pct: 3.5, take_profit_pct: 6, suggested_weight_pct: buy ? 8 : 0,
   };

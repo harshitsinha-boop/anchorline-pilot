@@ -37,7 +37,9 @@ export async function kvGet<T>(key: string): Promise<T | null> {
   const [row] = await (await getDb()).select().from(schema.kv).where(eq(schema.kv.key, key));
   return (row?.value as T) ?? null;
 }
+/** Setting a key to null removes it: the column never holds an empty value. */
 export async function kvSet(key: string, value: unknown): Promise<void> {
+  if (value === null || value === undefined) { await (await getDb()).delete(schema.kv).where(eq(schema.kv.key, key)); return; }
   await (await getDb()).insert(schema.kv).values({ key, value }).onConflictDoUpdate({ target: schema.kv.key, set: { value } });
 }
 

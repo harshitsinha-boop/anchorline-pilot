@@ -56,7 +56,7 @@ const BAD: T[] = [
   { type: "analyst_downgrade", direction: "bearish", m: 0.55, src: ["benzinga"], t: (n) => `Brokerage downgrades ${n} to sell`, b: (n) => `A brokerage cut ${n} to sell, saying the valuation leaves no room for a slower quarter.` },
 ];
 /** How often a source's stories point the right way in this fictional market, so learned trust visibly separates them. */
-const HIT: Record<string, number> = { sec_8k: 0.85, sec_form4: 0.75, prnewswire: 0.7, globenewswire: 0.65, benzinga: 0.5, finnhub: 0.3, fda: 0.85 };
+const HIT: Record<string, number> = { sec_8k: 0.72, sec_form4: 0.62, prnewswire: 0.55, globenewswire: 0.5, benzinga: 0.45, finnhub: 0.25, fda: 0.7 };
 
 const cache = new Map<string, MockStory[]>();
 export function mockStories(): MockStory[] {
@@ -76,7 +76,7 @@ export function mockStories(): MockStory[] {
     const sign = tpl.direction === "bullish" ? 1 : -1;
     out.push({
       id, source, symbol: sym, type: tpl.type, direction: tpl.direction, materiality: Math.min(0.95, tpl.m + (hash("m" + id) - 0.5) * 0.08), novelty: 0.72 + hash("n" + id) * 0.2,
-      title: tpl.t(c.name), body: `${tpl.b(c.name)} (${c.exchange}: ${sym})`, publishedAt: at, gapPct: sign * (0.6 + hash("g" + id) * 2), driftPct: sign * (right ? 5 + hash("d" + id) * 5 : -(3.5 + hash("d" + id) * 3)),
+      title: tpl.t(c.name), body: `${tpl.b(c.name)} (${c.exchange}: ${sym})`, publishedAt: at, gapPct: sign * (0.6 + hash("g" + id) * 2), driftPct: sign * (right ? 1.5 + hash("d" + id) * 6 : -(2.5 + hash("d" + id) * 4)),
       url: `https://example.com/mock-news/${encodeURIComponent(id)}`, linkOk: true, hint: tpl.hint, ...over,
     });
   };

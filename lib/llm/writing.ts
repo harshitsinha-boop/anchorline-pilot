@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { eventName } from "../config/rules";
+import { sourceDef } from "../config/sources";
 import type { NewsEvent, Proposal, Trade } from "../db/schema";
 import { callTool, INJECTION_RULE, untrusted } from "./client";
 
@@ -11,7 +13,7 @@ export async function postmortem(t: Trade, p: Proposal, e: NewsEvent): Promise<z
     job: "postmortem", tier: "decide", effort: "low", system: `You review closed trades honestly. One trade proves little, so do not over-learn from it. ${STYLE} ${INJECTION_RULE}`,
     prompt: `Trade: ${t.ticker}, bought at ${t.entryPrice}, sold at ${t.exitPrice}, return ${t.returnPct?.toFixed(2)}%, exit reason: ${t.exitReason}.\nEvent type: ${e.eventType}, source: ${e.source}.\nThesis: ${p.thesis}\nExpected move: ${p.expectedMovePct}%. Conviction: ${p.conviction}.\nWhat would prove it wrong: ${p.whatWouldProveWrong}\n${untrusted(e.id, e.title)}`,
     tool: { name: "record_postmortem", description: "Records the review of one closed trade.", schema: pm },
-    stub: () => ({ postmortem: `We expected about ${p.expectedMovePct?.toFixed(1)}% and the trade returned ${t.returnPct?.toFixed(2)}%. It closed by ${(t.exitReason ?? "").replaceAll("_", " ")}. ${won ? "The warning sign we set did not appear." : "The price fell back, which is the warning sign we set."}`, lesson: won ? `A ${e.eventType?.replaceAll("_", " ")} with specific figures and a small opening gap tended to keep moving.` : `A ${e.eventType?.replaceAll("_", " ")} from ${e.source} alone did not hold; look for a second, primary source.` }),
+    stub: () => ({ postmortem: `We expected about ${p.expectedMovePct?.toFixed(1)}% and the trade returned ${t.returnPct?.toFixed(2)}%. It closed by ${(t.exitReason ?? "").replaceAll("_", " ")}. ${won ? "The warning sign we set did not appear." : "The price fell back, which is the warning sign we set."}`, lesson: won ? `${eventName(e.eventType)} with specific figures and a small opening gap tended to keep moving.` : `${eventName(e.eventType)} reported by ${sourceDef(e.source).name} alone did not hold. Look for a second, primary source.` }),
   });
   return r?.data ?? null;
 }

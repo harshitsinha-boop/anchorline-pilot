@@ -5,6 +5,14 @@ export const EVENT_TYPES = [
   "acquirer", "acquisition_target", "analyst_upgrade", "analyst_downgrade", "insider_buying", "buyback", "offering_dilution",
   "legal_regulatory", "exec_change", "product", "index_change", "macro", "other",
 ] as const;
+/** Plain names, with the right article, for anything a person reads. */
+export const EVENT_LABELS: Record<(typeof EVENT_TYPES)[number], string> = {
+  earnings_beat_raise: "an earnings beat", earnings_miss: "an earnings miss", guidance_raise: "a raised outlook", guidance_cut: "a lowered outlook", fda_approval: "a drug or device approval", fda_setback: "a regulatory setback",
+  contract_win: "a contract win", acquirer: "an acquisition", acquisition_target: "a takeover offer", analyst_upgrade: "an analyst upgrade", analyst_downgrade: "an analyst downgrade", insider_buying: "insider buying", buyback: "a share buyback",
+  offering_dilution: "a share sale", legal_regulatory: "a legal or regulatory event", exec_change: "an executive change", product: "a product announcement", index_change: "an index change", macro: "economic news", other: "other news",
+};
+export const eventLabel = (t: string | null | undefined) => (t && t in EVENT_LABELS ? EVENT_LABELS[t as EventType] : "news");
+export const eventName = (t: string | null | undefined) => { const s = eventLabel(t).replace(/^an? /, ""); return s.charAt(0).toUpperCase() + s.slice(1); };
 export type EventType = (typeof EVENT_TYPES)[number];
 
 const pct = (min: number, max: number) => z.number().min(min).max(max);
@@ -60,7 +68,7 @@ export const RULE_LABELS: Record<keyof Rules, string> = {
 
 /** Timings and thresholds that are not pilot conditions. ET unless noted. */
 export const SCHEDULE = {
-  ingestStart: "04:00", ingestEnd: "20:00", plan: "08:30", planUntil: "09:35", reportUntil: "12:00",
+  ingestStart: "04:00", ingestEnd: "20:00", plan: "08:30", planUntil: "11:00", reportUntil: "12:00",
   anandPick: "09:30", execute: "09:40", executeUntil: "11:30", monitorStart: "09:45",
   /** Minutes before the session close, so early closes work without special cases. */
   monitorStopBeforeClose: 30, exitsBeforeClose: 20, exitsDoneBeforeClose: 10, noEntryFirstMin: 10, noEntryLastMin: 15,
