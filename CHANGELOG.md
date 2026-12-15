@@ -2,6 +2,19 @@
 
 All work was done on 15 December 2026.
 
+## P8: verify and status
+
+- `/verify`: five steps that compare a page here with a record held elsewhere, including the running commit.
+- `/status`: last and next run of every job, failures, data age, source health, pause state and any order that does not match the broker.
+- Trade cards can recompute the SHA-256 fingerprint of the saved news text in the reader's browser.
+
+## P7: landing page and dashboard
+
+- Landing page at `/` with the live panel, pilot calendar and a comparison with the S&P 500 and Anand mode.
+- Views for Karthik, each family and Mr Anand, plus trades, trade cards, ideas skipped, rules, inbox and sources.
+- Pages read the database on the server, refresh after every scheduler tick, and say "no data yet" instead of going blank.
+- The glow film plays only on large landscape screens. Phones and reduced-motion readers get a rim painted on canvas.
+
 ## P4 to P6: trading core, email and learning
 - Twelve-check risk gate, position sizing, and one function that can place a buy order.
 - Scheduler with one entry point (`/api/tick`), a lease so two checks never overlap, and unique job keys.

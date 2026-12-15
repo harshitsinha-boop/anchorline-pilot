@@ -1,0 +1,27 @@
+.fig { width: 100%; min-width: 0; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin-bottom: 16px; }
+.title { font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--soft); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 14px; border-radius: 2px; }
+.plot { display: grid; grid-template-columns: 52px 1fr; }
+.ys { position: relative; font-size: 12px; color: var(--muted); }
+.ys span { position: absolute; left: 0; transform: translateY(-50%); }
+.area { position: relative; touch-action: pan-y; cursor: crosshair; }
+.area svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.area path, .area line { vector-effect: non-scaling-stroke; }
+.grid { stroke: rgba(255, 255, 255, .07); stroke-width: 1; }
+.main { fill: none; stroke-width: 2.25; stroke-linejoin: round; }
+.thin { fill: none; stroke-width: 1.5; stroke-linejoin: round; }
+.cross { stroke: rgba(255, 255, 255, .4); stroke-width: 1; }
+.dot { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; box-shadow: 0 0 0 2px #0b0714; pointer-events: none; }
+.tip { position: absolute; top: 0; z-index: 3; display: grid; gap: 3px; padding: 10px 12px; border-radius: 10px; background: #150d26; border: 1px solid var(--line); font-size: 12.5px; color: var(--soft); white-space: nowrap; pointer-events: none; box-shadow: 0 10px 30px rgba(0, 0, 0, .6); }
+.tip em { font-style: normal; color: var(--muted); }
+.tip span { display: flex; align-items: center; gap: 7px; }
+.tip strong { color: var(--text); font-weight: 600; min-width: 62px; }
+.tip i { width: 10px; height: 2px; }
+.xs { position: relative; height: 18px; margin: 8px 0 0 52px; font-size: 12px; color: var(--muted); }
+.xs span { position: absolute; white-space: nowrap; }
+.cap { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.empty { padding: 48px 0; color: var(--muted); text-align: center; }
+@media (max-width: 899px) { .tip { left: 0 !important; right: auto !important; top: -8px; } }

@@ -17,7 +17,7 @@ const csp = [
 
 const config: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["@electric-sql/pglite", "postgres"],
+  serverExternalPackages: ["@electric-sql/pglite", "postgres", "agentmail"], // agentmail names optional payment packages that are not installed
   outputFileTracingRoot: process.cwd(),
   outputFileTracingIncludes: { "/**": ["./drizzle/**/*"] },
   async headers() {

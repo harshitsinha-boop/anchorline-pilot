@@ -20,7 +20,7 @@ async function open(): Promise<Db> {
   if (!e.MOCK_MODE) throw new Error("DATABASE_URL is required when MOCK_MODE=false");
   // Mock mode without a database: an embedded Postgres, with the same migrations as production.
   const [{ PGlite }, { drizzle }, { migrate }] = await Promise.all([import("@electric-sql/pglite"), import("drizzle-orm/pglite"), import("drizzle-orm/pglite/migrator")]);
-  let dir: string | undefined = e.PGLITE_DIR === "memory" || process.env.VERCEL ? undefined : path.resolve(e.PGLITE_DIR ?? ".data/pglite");
+  let dir: string | undefined = e.PGLITE_DIR === "memory" || process.env.VERCEL ? undefined : path.resolve(/*turbopackIgnore: true*/ e.PGLITE_DIR ?? ".data/pglite");
   if (dir) { try { fs.mkdirSync(path.dirname(dir), { recursive: true }); } catch { dir = undefined; } }
   const db = drizzle(dir ? new PGlite(dir) : new PGlite(), { schema });
   await migrate(db, { migrationsFolder: MIGRATIONS });
