@@ -58,5 +58,3 @@ const DOORS = [["/karthik", "Karthik", "Every trade, the reason for it, and what
 export const Doors = () => <nav className={s.doors} aria-label="Views">{DOORS.map(([h, who, what, d]) => <Link key={h} href={h}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden><path d={d} /></svg><strong>{who}</strong><p>{what}</p><span>Open the view <svg width="20" height="12" viewBox="0 0 20 12" aria-hidden><path d="M1 6h17M13 1l5 5-5 5" /></svg></span></Link>)}</nav>;
 
 /** Decoration only: no axis, no figures, and it falls as well as rises. */
-const LINES = ["M-20 300 60 262 120 286 190 214 250 244 320 168 372 196 430 120", "M30 96 84 168 132 126 204 222 262 176 322 258 384 214 452 296"];
-export const HeroGraph = ({ className = "" }: { className?: string }) => <div className={`${s.hero} ${className}`} aria-hidden>{LINES.map((d, i) => <svg key={i} viewBox="0 0 480 340"><path d={d} pathLength={1} className={s.draw} /><path d="M-11 -8 5 0-11 8" className={s.tip} style={{ offsetPath: `path("${d}")` }} /></svg>)}</div>;

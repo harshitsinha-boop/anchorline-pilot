@@ -38,11 +38,9 @@
 .doors { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); } .doors a { display: grid; align-content: start; gap: 6px; padding: 18px; border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(130% 120% at 100% 0, rgba(23, 190, 98, .3), rgba(11, 29, 19, .7) 60%); transition: border-color .2s, transform .2s; } .doors a:hover { border-color: #1ee377; transform: translateY(-3px); }
 .doors svg { fill: none; stroke: #a5e9c3; stroke-width: 1.800; stroke-linecap: round; stroke-linejoin: round; } .doors strong { font-size: 17px; margin-top: 6px; } .doors p { color: var(--soft); font-size: 14px; } .doors span { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--tint); } .doors span svg { animation: point 1.800s ease-in-out infinite; } @keyframes point { 50% { transform: translateX(5px); } }
 
-.hero { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; } .hero svg { position: absolute; bottom: 2%; width: 22.5%; overflow: visible; opacity: .62; } .hero svg:first-child { left: 0; } .hero svg:last-child { right: 1%; }
-.draw { fill: none; stroke: #1bdb72; stroke-width: 2.500; stroke-linejoin: round; stroke-dasharray: 1; filter: drop-shadow(0 0 8px rgba(23, 190, 98, .9)); animation: draw 9s cubic-bezier(.5, 0, .3, 1) infinite; } .tip { fill: none; stroke: #d8f5e5; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; offset-distance: 100%; offset-rotate: auto; filter: drop-shadow(0 0 7px #8ce2b3); animation: lead 9s cubic-bezier(.5, 0, .3, 1) infinite; } .hero svg:last-child * { animation-delay: -4.500s; }
 @keyframes draw { 0% { stroke-dashoffset: 1; opacity: 1; } 55%, 85% { stroke-dashoffset: 0; opacity: 1; } 97%, 100% { stroke-dashoffset: 0; opacity: 0; } } @keyframes lead { 0% { offset-distance: 0%; opacity: 1; } 55%, 85% { offset-distance: 100%; opacity: 1; } 97%, 100% { offset-distance: 100%; opacity: 0; } }
 @media (max-width: 899px), (orientation: portrait) {
-  .hero svg { width: 250px; bottom: auto; top: 20px; opacity: .4; } .next { flex-wrap: wrap; gap: 12px; }
+  .next { flex-wrap: wrap; gap: 12px; }
 }
 @media (max-width: 720px) {
   .nodes { grid-template-columns: minmax(0, 1fr); } .nodes li { flex-direction: column; align-items: stretch; } .node { grid-template-columns: 1fr auto auto; align-items: baseline; justify-items: start; gap: 8px; padding: 10px 16px; } .node strong { font-size: 21px; } .node small { min-width: 84px; }
@@ -51,4 +49,3 @@
 }
 /* Buying is green and selling is red, as on a trading screen. */
 .nodes li:last-child { --c: var(--fall); } .nodes li:last-child .node { border-color: rgba(var(--fall), .45); background: rgba(50, 14, 12, .75); animation: none; } .nodes li:last-child .dash, .nodes li:last-child .head { stroke: #ff7468; } .nodes li:last-child .rail { stroke: rgba(var(--fall), .3); } .nodes li:nth-child(5) .node { border-color: rgba(var(--rise), .6); }
-.hero svg:first-child .draw { stroke: #1fc46b; } .hero svg:last-child .draw { stroke: #ff483c; filter: drop-shadow(0 0 8px rgba(var(--fall), .9)); } .hero svg:last-child .tip { stroke: #ffd9d5; filter: drop-shadow(0 0 7px rgb(var(--fall))); }

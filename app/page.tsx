@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Ago } from "@/components/Live";
 import { Anchor, Nav } from "@/components/Nav";
 import { PortfolioChart } from "@/components/charts";
-import { Rim } from "@/components/Rim";
+import { Candles } from "@/components/Candles";
 import { DemoBlock, Foot } from "@/components/Shell";
 import { pct, tone, usd } from "@/components/ui";
 import { env } from "@/lib/config/env";
@@ -10,7 +10,7 @@ import { addDays, fmtDay } from "@/lib/time/et";
 import { getChrome, getOverview } from "@/lib/view/data";
 import { getPulse } from "@/lib/view/pulse";
 import { NewsStrip } from "@/components/News";
-import { Doors, Flow, HeroGraph, Market, NextUp, Pips, Split, Stories, Timeline, Trend, Trust } from "@/components/Pulse";
+import { Doors, Flow, Market, NextUp, Pips, Split, Stories, Timeline, Trend, Trust } from "@/components/Pulse";
 import { s as u } from "@/components/ui";
 import s from "./landing.module.css";
 export const revalidate = 30;
@@ -37,11 +37,10 @@ export default async function Landing() {
   ];
   return (
     <div className={s.stage}>
-      <Rim />
+      <Candles />
       <Nav active="/" className={s.nav} />
       <main>
         <section className={s.hero}>
-          <HeroGraph className={s.graph} />
           <h1><span><em>Anchorline</em> Reads the News,</span> <span>Trades by the Rules.</span></h1>
           <p>An autonomous pilot trading a $100,000 paper portfolio in US stocks, <span>{range(e.PILOT_START, e.PILOT_END)}</span>. Every position starts from a dated news event, carries a written reason, and clears a code-enforced risk gate before it reaches the broker.</p>
           <div className={s.actions}><Link href="/trades" className={s.primary}>See every trade</Link><Link href="/verify" className={s.second}>How to verify</Link></div>

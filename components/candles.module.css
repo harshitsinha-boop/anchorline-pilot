@@ -1,0 +1,16 @@
+.wrap { position: absolute; inset: 0 0 auto; height: calc(651 * var(--u)); z-index: 0; pointer-events: none; overflow: hidden; background: radial-gradient(38% 70% at 8% 45%, rgba(var(--fall), .13), transparent), radial-gradient(38% 70% at 94% 40%, rgba(var(--rise), .16), transparent); -webkit-mask: linear-gradient(#000 82%, transparent); mask: linear-gradient(#000 82%, transparent); }
+.wrap svg { width: 100%; height: 100%; display: block; } .grid { stroke: rgba(255, 255, 255, .06); stroke-dasharray: 3 7; }
+.up { --k: rgb(var(--rise)); } .down { --k: rgb(var(--fall)); }
+/* Opening: the chart builds from left to right. After that a wave runs through it and each candle's price keeps moving. */
+.build { animation: build .9s cubic-bezier(.2, 1.3, .4, 1) calc(var(--i) * 18ms) both; } .wave { animation: wave 5s ease-in-out calc(var(--i) * -.14s) infinite; opacity: .8; }
+.body { fill: var(--k); transform-box: fill-box; transform-origin: 50% 50%; animation: price var(--pace) ease-in-out calc(var(--i) * -.37s) infinite alternate; } .wick { stroke: var(--k); stroke-width: 1.500; }
+/* Light racing along the trend line. */
+.streak path { fill: none; stroke: var(--k); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: .07 1.07; stroke-dashoffset: .07; animation: race 7.500s linear calc(1.2s + var(--n) * 2.500s) infinite; } .halo { stroke-width: 11; opacity: .28; } .streak .core { stroke: #fff; stroke-width: 2.500; filter: drop-shadow(0 0 5px var(--k)) drop-shadow(0 0 12px var(--k)); }
+.volume { opacity: .2; } .volume path { fill: var(--k); }
+.average { fill: none; stroke: #fff; stroke-opacity: .5; stroke-width: 1.500; stroke-linejoin: round; stroke-dasharray: 1; animation: trace 4s cubic-bezier(.4, 0, .3, 1) both; }
+@keyframes build { from { transform: scaleY(.2); opacity: .5; } }
+@keyframes wave { 0%, 100% { transform: translateY(var(--swing)); opacity: .72; } 50% { transform: translateY(calc(var(--swing) * -1)); opacity: 1; } }
+@keyframes price { from { transform: scaleY(.72); } to { transform: scaleY(1.28); } }
+@keyframes race { to { stroke-dashoffset: -1; } }
+@keyframes trace { from { stroke-dashoffset: 1; } }
+@media (max-width: 899px), (orientation: portrait) { .wrap { height: 560px; } .wrap svg { height: 560px; } }
