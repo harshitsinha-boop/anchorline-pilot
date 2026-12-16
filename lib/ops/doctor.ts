@@ -2,7 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { AgentMailClient } from "agentmail";
 import { sql } from "drizzle-orm";
 import { getBroker, getSessions } from "../broker";
-import { env, redactSecrets } from "../config/env";
+import { ai, env, redactSecrets } from "../config/env";
+import { askGemini } from "../llm/gemini";
 import { sourceDef } from "../config/sources";
 import { assertPaperOnly, PAPER_HOST } from "../config/invariants";
 import { countDemoRows, getDb, kvGet, rowsOf } from "../db";
@@ -15,15 +16,19 @@ import { inWindow } from "../time/sessions";
 
 /** ok: true is green, false is red, null is a warning that does not stop the pilot. */
 export interface Check { area: string; name: string; ok: boolean | null; detail: string }
+/** A failed query hides the reason, such as a wrong password, one level down. */
+export const reason = (x: unknown): string => { const c = x instanceof Error ? x.cause : undefined; return c instanceof Error && c.message ? c.message : x instanceof Error ? x.message : String(x); };
+
 export async function runDoctor(): Promise<Check[]> {
   const e = env();
   const mock = e.MOCK_MODE;
   const out: Check[] = [];
   const put = (area: string, name: string, ok: boolean | null, detail: string) => out.push({ area, name, ok, detail: redactSecrets(detail).slice(0, 260) });
-  const run = async (area: string, name: string, f: () => Promise<[boolean | null, string]>, soft = false) => { try { const [ok, d] = await f(); put(area, name, ok, d); } catch (x) { put(area, name, soft ? null : false, x instanceof Error ? x.message : String(x)); } };
+  const run = async (area: string, name: string, f: () => Promise<[boolean | null, string]>, soft = false) => { try { const [ok, d] = await f(); put(area, name, ok, d); } catch (x) { put(area, name, soft ? null : false, reason(x)); } };
 
   put("Mode", "MOCK_MODE", true, mock ? "true: fictional market, no real services" : "false: live services, paper money");
-  const need = ["DATABASE_URL", "ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY", "ANTHROPIC_API_KEY", "AGENTMAIL_API_KEY", "AGENTMAIL_INBOX_ID", "AGENTMAIL_WEBHOOK_SECRET", "CRON_SECRET", "ADMIN_TOKEN"] as const;
+  const need = ["DATABASE_URL", "ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY", "AGENTMAIL_API_KEY", "AGENTMAIL_INBOX_ID", "AGENTMAIL_WEBHOOK_SECRET", "CRON_SECRET", "ADMIN_TOKEN"] as const;
+  put("Settings", ai(e).keyName, ai(e).key ? true : mock ? null : false, ai(e).key ? "set" : mock ? "not needed in mock mode" : "missing");
   const soft = { DATABASE_URL_DIRECT: "only npm run db:migrate uses it", FINNHUB_API_KEY: "company sectors stay unknown, and a sector block then stops every trade", SEC_USER_AGENT: "SEC refuses requests without a contact address, so the two best sources are lost", FRED_API_KEY: "the saved release calendar is used alone", GITHUB_REPO_URL: "the verify page cannot link the code", HEALTHCHECKS_PING_URL: "no outside alarm if the scheduler stops" } as const;
   for (const k of need) put("Settings", k, e[k] ? true : mock ? null : false, e[k] ? "set" : mock ? "not needed in mock mode" : "missing");
   for (const [k, why] of Object.entries(soft)) { const v = e[k as keyof typeof soft]; const bad = !v || /<|contact-email/.test(v); put("Settings", k, bad ? null : true, bad ? `not set: ${why}` : "set"); }
@@ -42,10 +47,13 @@ export async function runDoctor(): Promise<Check[]> {
   await run("Broker", "Trading days in the pilot", async () => { const s = inWindow(await getSessions(), e.PILOT_START, e.PILOT_END); return [s.length > 0, `${s.length}: ${s.map((x) => x.date.slice(5)).join(", ")}`]; });
   await run("Broker", "Market prices", async () => { const s = (await getBroker().getSnaps(["SPY"])).get("SPY"); return [!!s?.last, s?.last ? `SPY ${s.last}` : "no price"]; });
 
-  if (!mock || e.ANTHROPIC_API_KEY) {
-    const c = new Anthropic({ apiKey: e.ANTHROPIC_API_KEY, timeout: 15_000 });
-    for (const m of [...new Set([e.ANTHROPIC_MODEL_TRIAGE, e.ANTHROPIC_MODEL_DECIDE])]) await run("Claude", m, async () => { const r = await c.models.retrieve(m); return [true, `${r.display_name} is available`]; });
-  } else put("Claude", "Models", true, "scripted answers in mock mode");
+  const a = ai(e);
+  if (!mock || a.key) for (const m of [...new Set([a.triage, a.decide])]) await run(a.name, m, async () => {
+    if (a.provider === "anthropic") { const r = await new Anthropic({ apiKey: a.key, timeout: 15_000 }).models.retrieve(m); return [true, `${r.display_name} is available`]; }
+    const r = await askGemini({ model: m, prompt: "Reply with the word OK.", effort: "low", maxTokens: 500, timeoutMs: 30_000 });
+    return [r.status === "completed", r.status === "completed" ? "key works, model answers" : `answered, but status ${r.status}`];
+  });
+  else put(a.name, "Models", true, "scripted answers in mock mode");
   if (!mock) await run("Email", "AgentMail inbox", async () => { const r = await new AgentMailClient({ apiKey: e.AGENTMAIL_API_KEY! }).inboxes.get(e.AGENTMAIL_INBOX_ID!); return [true, `${r.inboxId} answers`]; });
   else put("Email", "AgentMail inbox", true, "mock outbox");
   put("Email", "Rule changes accepted from", true, e.CONTROL_SENDER);

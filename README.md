@@ -3,7 +3,7 @@
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
 Anchorline runs a $100,000 **paper** portfolio of US stocks on its own.
-It reads filings and news, and Claude proposes trades with a written reason.
+It reads filings and news, and Gemini proposes trades with a written reason.
 Twelve checks in code decide whether a trade is allowed.
 Everything is sold within three trading days, and each result changes how far the source is trusted.
 Karthik gets a report every evening and can change the rules by email.
@@ -41,7 +41,7 @@ The `/verify` page walks through this with live examples.
 
 | Read more | |
 |---|---|
-| [Component map](docs/component-map.md) | Each step, part by part, and what Claude is shown |
+| [Component map](docs/component-map.md) | Each step, part by part, and what Gemini is shown |
 | [Architecture](docs/architecture.md) | The trading day, security, and what happens when a service fails |
 | [Rules](docs/rules.md) | Every rule, where it is enforced, and how an email changes it |
 | [Sources](docs/sources.md) | Why each source was chosen and how trust moves |
@@ -68,11 +68,11 @@ Only the control address can change anything. Plain English works, for example "
 
 ## Learning
 
-When a trade closes, the source behind it gains or loses trust. Stories that were not traded are scored too, at a quarter of the weight. Trust sets the size of the next trade, and below 0.35 the source cannot cause one. A lesson is written for each closed trade and shown to Claude in later decisions.
+When a trade closes, the source behind it gains or loses trust. Stories that were not traded are scored too, at a quarter of the weight. Trust sets the size of the next trade, and below 0.35 the source cannot cause one. A lesson is written for each closed trade and shown to Gemini in later decisions.
 
 ## Costs
 
-`/karthik` shows each day's cost: Claude by model, other services, and cost per completed trade. Claude's cost comes from the tokens each call reports. `MAX_LLM_USD_PER_DAY` (10 by default) is a hard stop for new Claude calls. No live day has been run yet, so no real figure is given here. The demo's costs are estimates and say so.
+`/karthik` shows each day's cost: Gemini by model, other services, and cost per completed trade. Gemini's cost comes from the tokens each call reports. `MAX_LLM_USD_PER_DAY` (10 by default) is a hard stop for new Gemini calls. No live day has been run yet, so no real figure is given here. The demo's costs are estimates and say so.
 
 ## Try it without any keys
 
@@ -134,7 +134,7 @@ Optional, before the first trade: `npm run seed-priors` sets starting trust from
 
 - **A few days prove little.** Twenty trades cannot show that the method works. The comparison with the S&P 500 is a fact about one week, not a forecast.
 - **Free prices.** Alpaca's free feed covers one exchange (IEX), so quotes can differ slightly from the whole market.
-- **Not yet run against live paid services.** Trading, Claude and email were tested with the built-in mock and saved samples. The public press-release and FDA feeds were read live. Run the doctor and self-test before trusting it.
+- **Not yet run against live paid services.** Trading, Gemini and email were tested with the built-in mock and saved samples. The public press-release and FDA feeds were read live. Run the doctor and self-test before trusting it.
 - **Some sources may refuse a server.** See [what was seen](docs/sources.md#what-was-seen-when-the-feeds-were-tested).
 - **Gaps.** A stop-loss limits a loss but cannot guarantee a price if a stock gaps down.
 - **Policy notes** are followed by judgement and not by code.

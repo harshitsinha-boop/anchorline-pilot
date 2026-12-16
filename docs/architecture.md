@@ -8,7 +8,7 @@ One Next.js app on Vercel, one Postgres database on Supabase, and a timer that c
 |---|---|---|
 | Scheduler | [`lib/jobs/scheduler.ts`](../lib/jobs/scheduler.ts), [`app/api/tick`](../app/api/tick/route.ts) | Works out which jobs are due in New York time and runs them |
 | News | [`lib/news`](../lib/news) | Reads each source, checks links, removes repeats |
-| Claude | [`lib/llm`](../lib/llm) | Rates stories, decides, writes. Every answer must fit a schema |
+| Gemini | [`lib/llm`](../lib/llm) | Rates stories, decides, writes. Every answer must fit a schema |
 | Risk gate | [`lib/gate/gate.ts`](../lib/gate/gate.ts) | Twelve checks with no clock, network or database of its own |
 | Orders | [`lib/jobs/execute.ts`](../lib/jobs/execute.ts) | `executeApprovedProposal()` is the only code that can buy |
 | Broker | [`lib/broker`](../lib/broker) | Alpaca, and a mock with the same interface |
@@ -39,7 +39,7 @@ Times near the close move with Alpaca's calendar, so early closes need no specia
 - **Missed calls heal.** Each job has a window, not an instant. If the 9:40 call is lost, the next one does the work until 11:30.
 - **The gate runs twice**, when the trade is planned and again just before the order. Prices and cash may have changed.
 - **The stop and target live at the broker**, so they work even if this app is down.
-- **News is data.** It is passed to Claude inside marked blocks. Claude can only answer through a strict tool, and an answer that does not fit the schema means no action.
+- **News is data.** It is passed to Gemini inside marked blocks. Gemini can only answer through a strict tool, and an answer that does not fit the schema means no action.
 - **Two clocks, one store.** Times are saved in UTC, worked out in New York time, and shown in both Indian and New York time.
 - **Pages stay up.** They are cached and marked for refresh after each check. If the database is down, the last good copy is still served.
 
@@ -57,11 +57,11 @@ Times near the close move with Alpaca's calendar, so early closes need no specia
 
 | Failure | What happens |
 |---|---|
-| Claude is down, or its daily cap is reached | No new trades. Selling, the report and the rule checks need no AI and carry on |
+| Gemini is down, or its daily cap is reached | No new trades. Selling, the report and the rule checks need no AI and carry on |
 | A news source is down | It is skipped and shown on `/status` |
 | Alpaca is down | Nothing is bought. Stops and targets still work at the broker. Jobs try again on the next call |
 | AgentMail is down | The report is tried three times, then every ten minutes until noon in New York. The dashboard is unaffected |
 | The timer stops | GitHub Actions calls as a backup. `/status` shows a warning after 15 minutes |
 | The database is down | No trading. Pages serve their last good copy |
 
-Claude calls on Sonnet use Anthropic's server-side fallback, so a declined request may be answered by another Claude model. The model that answered is stored with the decision.
+Gemini is used by default. If only `ANTHROPIC_API_KEY` is set, the same jobs run on Claude. The model that answered is stored with the decision.

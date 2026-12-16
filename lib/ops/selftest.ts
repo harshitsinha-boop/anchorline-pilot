@@ -33,15 +33,15 @@ export async function pipelineDryRun(): Promise<Step[]> {
     const e = { id: 1, source: pick.source, sourceItemId: pick.id, url: pick.url, title: pick.title, excerpt: text, textSha256: sha256(text), tickers: pick.tickers, publishedAt: pick.publishedAt, fetchedAt: now(), clusterId: null, hint: pick.hint ?? null, eventType: null, direction: null, materiality: null, novelty: null, linkOk: true, priceSnap: s ? { prevClose: s.prevClose, last: s.last, pctChange: s.prevClose && s.last ? ((s.last - s.prevClose) / s.prevClose) * 100 : null, avgDollarVolume: null, at: now().toISOString() } : null } as unknown as NewsEvent;
     add("Choose one story", true, `${pick.tickers[0]}: ${pick.title.slice(0, 120)}`);
     const t = await triage([e]);
-    if (!t?.items[0]) { add("Rate it with Claude", false, "no valid answer"); return out; }
-    add("Rate it with Claude", true, `${t.items[0].event_type}, ${t.items[0].direction}, importance ${t.items[0].materiality}`);
+    if (!t?.items[0]) { add("Rate it with Gemini", false, "no valid answer"); return out; }
+    add("Rate it with Gemini", true, `${t.items[0].event_type}, ${t.items[0].direction}, importance ${t.items[0].materiality}`);
     const rated = { ...e, eventType: t.items[0].event_type, direction: t.items[0].direction, materiality: t.items[0].materiality, novelty: t.items[0].novelty } as NewsEvent;
     const p = await loadPortfolio();
     const trust = await trustFor(e.source, rated.eventType);
     const d = await decide([{ event: rated, trust, sector: await sectorOf(e.tickers[0]!), sourceCount: 1 }], { rules: p.rules.rules, ruleVersion: p.rules.version, equity: p.account.equity, cash: p.account.cash, open: p.live, trust: [], lessons: [], macro: await macroFor(etDate(now())), watchlist: [], behindPace: false });
-    if (!d?.decisions[0]) { add("Decide with Claude", false, "no valid answer"); return out; }
+    if (!d?.decisions[0]) { add("Decide with Gemini", false, "no valid answer"); return out; }
     const x = d.decisions[0];
-    add("Decide with Claude", true, `${x.action}, conviction ${x.conviction}`);
+    add("Decide with Gemini", true, `${x.action}, conviction ${x.conviction}`);
     const g = evaluateGate({ ticker: x.ticker, action: "BUY", conviction: x.conviction, suggestedWeightPct: x.suggested_weight_pct || 4, stopPct: x.stop_pct, takeProfitPct: x.take_profit_pct, decidedAt: now(), intraday: false }, rated, await buildGateState(p, rated, "plan"), p.rules.rules);
     add("Run the risk gate", g.checks.length === 12, `12 checks ran, ${g.failed.length} would have stopped it`);
     add("Place an order", true, "switched off in the self-test");

@@ -9,6 +9,7 @@ All work was done on 15 December 2026.
 - A failed job now keeps trying every ten minutes while it is due. Before, three quick failures could lose the day's report.
 - The trades table is in the page the server sends, so it can be read without scripts.
 - Deployed to Vercel and created the Supabase tables and timer. The app needs only one database connection string to run.
+- Gemini now rates stories, decides and writes. Claude remains as an alternative if only its key is set.
 - Database connections that leave the machine are always encrypted.
 - Demonstration mode cannot write to a remote database.
 - `npm run start-timer` stores the timer's secret in Supabase Vault without pasting it into SQL.

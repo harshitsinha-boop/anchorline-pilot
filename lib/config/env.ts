@@ -16,6 +16,9 @@ const schema = z.object({
   ALPACA_TRADING_URL: def("https://paper-api.alpaca.markets"),
   ALPACA_DATA_URL: def("https://data.alpaca.markets"),
   ALPACA_DATA_FEED: z.preprocess(blank, z.enum(["iex", "sip", "delayed_sip"]).default("iex")),
+  GEMINI_API_KEY: opt,
+  GEMINI_MODEL_TRIAGE: def("gemini-3.5-flash-lite"),
+  GEMINI_MODEL_DECIDE: def("gemini-4-hydrogen"),
   ANTHROPIC_API_KEY: opt,
   ANTHROPIC_MODEL_TRIAGE: def("claude-haiku-5-5"),
   ANTHROPIC_MODEL_DECIDE: def("claude-sonnet-5-5"),
@@ -39,9 +42,16 @@ export function env(): Env {
 }
 export const isMock = () => env().MOCK_MODE;
 
+/** Gemini is used unless only a Claude key is set. */
+export function ai(e: Env = env()) {
+  return !e.GEMINI_API_KEY && e.ANTHROPIC_API_KEY
+    ? { provider: "anthropic" as const, name: "Claude", keyName: "ANTHROPIC_API_KEY" as const, key: e.ANTHROPIC_API_KEY as string | undefined, triage: e.ANTHROPIC_MODEL_TRIAGE, decide: e.ANTHROPIC_MODEL_DECIDE }
+    : { provider: "gemini" as const, name: "Gemini", keyName: "GEMINI_API_KEY" as const, key: e.GEMINI_API_KEY, triage: e.GEMINI_MODEL_TRIAGE, decide: e.GEMINI_MODEL_DECIDE };
+}
+
 export const SECRET_KEYS = [
   "DATABASE_URL", "DATABASE_URL_DIRECT", "SUPABASE_SERVICE_ROLE_KEY", "ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY",
-  "ANTHROPIC_API_KEY", "AGENTMAIL_API_KEY", "AGENTMAIL_WEBHOOK_SECRET", "FINNHUB_API_KEY", "FRED_API_KEY", "CRON_SECRET",
+  "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "AGENTMAIL_API_KEY", "AGENTMAIL_WEBHOOK_SECRET", "FINNHUB_API_KEY", "FRED_API_KEY", "CRON_SECRET",
   "ADMIN_TOKEN", "HEALTHCHECKS_PING_URL",
 ] as const;
 
@@ -54,6 +64,8 @@ export function redactSecrets(text: string): string {
   }
   return out
     .replace(/\bsk-ant-[\w-]{10,}/g, "[redacted]")
+    .replace(/\bAIza[\w-]{20,}/g, "[redacted]")
+    .replace(/\bAQ\.[\w-]{20,}/g, "[redacted]")
     .replace(/\bwhsec_[\w+/=]{10,}/g, "[redacted]")
     .replace(/\b(?:PK|AK)[A-Z0-9]{16,}\b/g, "[redacted]")
     .replace(/postgres(?:ql)?:\/\/[^\s"']+/g, "[redacted]");

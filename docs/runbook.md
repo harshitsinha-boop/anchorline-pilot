@@ -30,7 +30,7 @@ This switch can only stop trading. Starting again takes a `RESUME` email.
 | No report | Look at the "Send the pre-open report" row on `/status`, then run `npm run doctor` for the AgentMail line |
 | A rule email had no effect | Find it on `/inbox`. It may be waiting for a code, or have come from another address |
 | Pages say "Figures are hidden" | Demo rows are still in the live database. Run `npm run reset-demo` |
-| Claude's daily cap is reached | Raise `MAX_LLM_USD_PER_DAY` in Vercel and redeploy. Selling does not depend on it |
+| Gemini's daily cap is reached | Raise `MAX_LLM_USD_PER_DAY` in Vercel and redeploy. Selling does not depend on it |
 
 ## Useful commands
 

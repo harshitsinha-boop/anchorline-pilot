@@ -24,12 +24,12 @@ The starting values are in [`lib/config/rules.ts`](../lib/config/rules.ts). The 
 | Report time | 8:45 AM ET | Before the open, every trading day |
 | Completed trades wanted | 20 | Used to track pace. Falling behind widens the search but never lowers the bar |
 
-If Karthik asks for something none of these covers, it becomes a **policy note**. Claude sees it with every decision. The reply says that judgement enforces it, and not code.
+If Karthik asks for something none of these covers, it becomes a **policy note**. Gemini sees it with every decision. The reply says that judgement enforces it, and not code.
 
 ## How a change is handled
 
 1. The sender must be the control address, and the mail provider's checks must not fail.
-2. Claude reads the request and fills in a typed form. It cannot change a rule itself.
+2. Gemini reads the request and fills in a typed form. It cannot change a rule itself.
 3. Code checks each value against its allowed range. Anything outside is refused, with the reason in the reply.
 4. A new rule version is stored and applies at once. Any position now over a limit is trimmed when the market is open.
 5. A reply shows each value before and after. Every later trade carries the new version number.

@@ -2,7 +2,7 @@
 <title>Component map of the Anchorline pilot</title><desc>One row for each part of the system, one column for each stage from trigger to output.</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#5b4a78"/></marker></defs>
 <rect width="1912" height="1660" fill="#fff"/>
-<text x="24" y="44" font-size="26" font-weight="700" fill="#160a28">How one trade happens</text><text x="24" y="70" font-size="15" fill="#5d5568">Follow the numbers. Violet boxes are Claude. The green box is the review gate: code decides there, in place of a person.</text>
+<text x="24" y="44" font-size="26" font-weight="700" fill="#160a28">How one trade happens</text><text x="24" y="70" font-size="15" fill="#5d5568">Follow the numbers. Violet boxes are Gemini. The green box is the review gate: code decides there, in place of a person.</text>
 <text x="285.0" y="103" font-size="15" font-weight="600" fill="#160a28" text-anchor="middle">Trigger</text>
 <text x="537.0" y="103" font-size="15" font-weight="600" fill="#160a28" text-anchor="middle">Input</text>
 <text x="799.0" y="103" font-size="15" font-weight="600" fill="#160a28" text-anchor="middle">Context</text>
@@ -20,7 +20,7 @@
 <text x="24" y="372" font-size="16" font-weight="700" fill="#160a28">Code on Vercel</text>
 <text x="24" y="392" font-size="13" fill="#5d5568">the rules live here</text>
 <line x1="24" x2="1888" y1="902" y2="902" stroke="#ddd6e6"/>
-<text x="24" y="932" font-size="16" font-weight="700" fill="#160a28">Claude</text>
+<text x="24" y="932" font-size="16" font-weight="700" fill="#160a28">Gemini</text>
 <text x="24" y="952" font-size="13" fill="#5d5568">reads and writes,</text>
 <text x="24" y="969" font-size="13" fill="#5d5568">never trades</text>
 <line x1="24" x2="1888" y1="1228" y2="1228" stroke="#ddd6e6"/>
@@ -80,7 +80,7 @@
 <text x="962" y="409" font-size="13" fill="#3f3650">Remove repeats, open the link, save</text>
 <text x="962" y="426" font-size="13" fill="#3f3650">the text and its SHA-256</text>
 <rect x="676" y="470" width="246" height="92" rx="9" fill="#fff" stroke="#8d82a0" stroke-width="1.4"/>
-<text x="690" y="496" font-size="15" font-weight="650" fill="#160a28">What Claude is shown</text>
+<text x="690" y="496" font-size="15" font-weight="650" fill="#160a28">What Gemini is shown</text>
 <text x="690" y="517" font-size="13" fill="#3f3650">The story, marked as data only,</text>
 <text x="690" y="534" font-size="13" fill="#3f3650">with price, rules, trust and</text>
 <text x="690" y="551" font-size="13" fill="#3f3650">lessons</text>
@@ -105,17 +105,17 @@
 <text x="186" y="858" font-size="13" fill="#3f3650">sender&#x27;s address</text>
 <rect x="948" y="794" width="246" height="92" rx="9" fill="#fff" stroke="#8d82a0" stroke-width="1.4"/>
 <text x="962" y="820" font-size="15" font-weight="650" fill="#160a28">Rules by email</text>
-<text x="962" y="841" font-size="13" fill="#3f3650">Only Karthik is obeyed. Claude</text>
+<text x="962" y="841" font-size="13" fill="#3f3650">Only Karthik is obeyed. Gemini</text>
 <text x="962" y="858" font-size="13" fill="#3f3650">reads the request; code applies it</text>
 <rect x="1306" y="916" width="246" height="90" rx="9" fill="#ecdcff" stroke="#7a1cf8" stroke-width="1.4"/>
 <circle cx="1328" cy="937" r="12" fill="#7a1cf8"/><text x="1328" y="941.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">4</text>
 <text x="1348" y="942" font-size="15" font-weight="650" fill="#160a28">Rate the story</text>
-<text x="1320" y="963" font-size="13" fill="#3f3650">Haiku: event type, direction,</text>
+<text x="1320" y="963" font-size="13" fill="#3f3650">Flash-Lite: event type, direction,</text>
 <text x="1320" y="980" font-size="13" fill="#3f3650">importance, ticker</text>
 <rect x="1306" y="1020" width="246" height="90" rx="9" fill="#ecdcff" stroke="#7a1cf8" stroke-width="1.4"/>
 <circle cx="1328" cy="1041" r="12" fill="#7a1cf8"/><text x="1328" y="1045.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">6</text>
 <text x="1348" y="1046" font-size="15" font-weight="650" fill="#160a28">Decide</text>
-<text x="1320" y="1067" font-size="13" fill="#3f3650">Sonnet: buy or skip, the reason, a</text>
+<text x="1320" y="1067" font-size="13" fill="#3f3650">Hydrogen: buy or skip, the reason, a</text>
 <text x="1320" y="1084" font-size="13" fill="#3f3650">word-for-word quote</text>
 <rect x="1306" y="1124" width="246" height="90" rx="9" fill="#ecdcff" stroke="#7a1cf8" stroke-width="1.4"/>
 <circle cx="1328" cy="1145" r="12" fill="#7a1cf8"/><text x="1328" y="1149.5" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">11</text>

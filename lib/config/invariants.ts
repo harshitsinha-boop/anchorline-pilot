@@ -1,4 +1,4 @@
-import { env } from "./env";
+import { ai, env } from "./env";
 
 export class InvariantError extends Error {
   constructor(public readonly invariant: string, detail: string) {
@@ -42,7 +42,8 @@ export function assertStartup(): void {
   assertPaperOnly();
   if (!e.CONTROL_SENDER.includes("@")) throw new InvariantError("email-authority", "CONTROL_SENDER is not an address");
   if (!e.MOCK_MODE) {
-    const missing = (["DATABASE_URL", "ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY", "ANTHROPIC_API_KEY", "AGENTMAIL_API_KEY", "AGENTMAIL_INBOX_ID", "CRON_SECRET"] as const).filter((k) => !e[k]);
+    const missing = (["DATABASE_URL", "ALPACA_API_KEY_ID", "ALPACA_API_SECRET_KEY", "AGENTMAIL_API_KEY", "AGENTMAIL_INBOX_ID", "CRON_SECRET"] as const).filter((k) => !e[k]);
+    if (!ai(e).key) throw new InvariantError("configured", "live mode needs GEMINI_API_KEY");
     if (missing.length) throw new InvariantError("configured", `live mode needs ${missing.join(", ")}`);
   }
 }

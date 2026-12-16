@@ -2,12 +2,13 @@ import { createHash } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import { env, isMock } from "../config/env";
+import { ai, env, isMock, redactSecrets } from "../config/env";
 import { costUsd } from "../config/prices";
 import { getDb } from "../db";
 import { llmCalls } from "../db/schema";
 import { now } from "../time/clock";
 import { etDate } from "../time/et";
+import { askGemini, backOff, GeminiError } from "./gemini";
 
 /** Strict tool schemas accept a subset of JSON Schema. Limits that are dropped here are still enforced by zod afterwards. */
 const DROP = new Set(["$schema", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "minItems", "maxItems", "pattern", "multipleOf", "default", "format"]);
@@ -46,20 +47,22 @@ async function log(req: { job: string }, model: string, u: { input: number; outp
 }
 
 /**
- * Asks Claude for one schema-checked tool call. Returns null when the answer is missing, refused or invalid,
+ * Asks the model for one schema-checked answer. Returns null when the answer is missing, refused or invalid,
  * and every caller treats null as "do nothing".
  */
 export async function callTool<T>(req: LlmRequest<T>): Promise<LlmResult<T> | null> {
   const e = env();
-  const model = req.tier === "triage" ? e.ANTHROPIC_MODEL_TRIAGE : e.ANTHROPIC_MODEL_DECIDE;
+  const a = ai(e);
+  const model = a[req.tier];
   const promptHash = createHash("sha256").update(req.system + "\u0000" + req.prompt).digest("hex");
-  if (isMock() && (!e.ANTHROPIC_API_KEY || process.env.LLM_STUB === "true")) {
+  if (isMock() && (!a.key || process.env.LLM_STUB === "true")) {
     const data = req.tool.schema.parse(req.stub());
     const inTok = Math.ceil((req.system.length + req.prompt.length) / 3.6);
     await log(req, model, { input: inTok, output: Math.ceil(JSON.stringify(data).length / 3.6), cacheRead: 0, cacheWrite: 0 }, 5, true, undefined, true);
     return { data, model: `${model} (stub)`, promptHash, raw: data };
   }
   if ((await spentToday()) >= e.MAX_LLM_USD_PER_DAY) { console.error(`[llm] daily budget of $${e.MAX_LLM_USD_PER_DAY} reached; ${req.job} skipped`); return null; }
+  if (a.provider === "gemini") return callGemini(req, model, promptHash);
 
   let note = "";
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -86,6 +89,30 @@ export async function callTool<T>(req: LlmRequest<T>): Promise<LlmResult<T> | nu
     } catch (err) {
       await log(req, model, { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, performance.now() - t0, false, String(err));
       if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.BadRequestError || err instanceof Anthropic.PermissionDeniedError) return null;
+    }
+  }
+  return null;
+}
+
+/** The same contract on Gemini: the answer is held to the schema by the API, then checked again here. */
+async function callGemini<T>(req: LlmRequest<T>, model: string, promptHash: string): Promise<LlmResult<T> | null> {
+  let note = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const t0 = performance.now();
+    try {
+      const r = await askGemini({ model, system: `${req.system}\n\nAnswer only with JSON that fits the schema. ${req.tool.description}`, prompt: req.prompt + note, schema: toStrictSchema(req.tool.schema), effort: req.effort, maxTokens: req.maxTokens ?? 32_000 });
+      const ms = performance.now() - t0;
+      let json: unknown;
+      try { json = r.status === "completed" ? JSON.parse(r.text) : undefined; } catch { json = undefined; }
+      if (json === undefined) { await log(req, r.model, r.usage, ms, false, `no usable answer (${r.status})`); note = "\n\nYour last answer was cut short or was not JSON. Answer again, briefly, as JSON."; continue; }
+      const p = req.tool.schema.safeParse(json);
+      if (!p.success) { const why = p.error.issues.slice(0, 5).map((i) => `${i.path.join(".")}: ${i.message}`).join("; "); await log(req, r.model, r.usage, ms, false, `invalid: ${why}`); note = `\n\nYour last answer was invalid: ${why}. Correct it.`; continue; }
+      await log(req, r.model, r.usage, ms, true);
+      return { data: p.data, model: r.model, promptHash, raw: json };
+    } catch (err) {
+      await log(req, model, { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, performance.now() - t0, false, redactSecrets(String(err)));
+      if (err instanceof GeminiError && err.permanent) return null;
+      if (attempt === 0) await backOff(err);
     }
   }
   return null;
