@@ -145,7 +145,7 @@ async function applyPatch(patch: RulePatch, emailId: number, note: string, effec
   if (!effectiveAt) await runAudit().catch(() => null);
   return { v, acts, open };
 }
-const diffBlocks = (d: { field: string; before: unknown; after: unknown }[]): Block => ({ rows: describeDiff(d).map((x) => [x.label, { text: `${x.before} → ${x.after}`, bold: true }] as [string, Inline]) });
+const diffBlocks = (d: { field: string; before: unknown; after: unknown }[]): Block => ({ changes: describeDiff(d).map((x) => ({ label: x.label, before: String(x.before), after: String(x.after) })) });
 
 async function ruleChange(row: EmailRow, cls: Cls, p: ParsedEmail, cur: Rules, verified: boolean, reply: Reply): Promise<string> {
   const plan = planChanges(p, cur);

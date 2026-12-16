@@ -11,6 +11,12 @@ import type { NewsSource, RawItem } from "./types";
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9.]+/g, "-").slice(0, 40);
 
+const WIRES: Record<string, string> = { "prnewswire.com": "prnewswire", "globenewswire.com": "globenewswire", "businesswire.com": "businesswire", "benzinga.com": "benzinga" };
+/** Alpaca labels everything "benzinga", even links to other sites. Trust belongs to the site a reader lands on. */
+export function publisherOf(url: string, label: string): string {
+  try { const h = new URL(url).hostname.toLowerCase().replace(/^www\./, ""); return WIRES[h] ?? `alpaca:${slug(h)}`; } catch { return `alpaca:${slug(label)}`; }
+}
+
 /** https://docs.alpaca.markets/us/reference/news-3 */
 export const alpacaNews: NewsSource = {
   key: "benzinga",
@@ -29,7 +35,7 @@ export const alpacaNews: NewsSource = {
         const tickers = n.symbols.filter((s) => /^[A-Z]{1,5}(\.[A-Z])?$/.test(s));
         // Round-ups that name many stocks are not an event about any one of them.
         if (!n.url || !tickers.length || tickers.length > 3) continue;
-        items.push({ source: n.source === "benzinga" ? "benzinga" : `alpaca:${slug(n.source)}`, id: String(n.id), url: n.url, title: htmlToText(n.headline), text: excerptOf(htmlToText(`${n.summary ?? ""}\n${n.content ?? ""}`) || n.headline), tickers, publishedAt: n.created_at });
+        items.push({ source: publisherOf(n.url, n.source), id: String(n.id), url: n.url, title: htmlToText(n.headline), text: excerptOf(htmlToText(`${n.summary ?? ""}\n${n.content ?? ""}`) || n.headline), tickers, publishedAt: n.created_at });
       }
       token = r.next_page_token ?? null;
       if (!token) break;
@@ -51,10 +57,11 @@ export const finnhubNews: NewsSource = {
     const today = etDate(now());
     const items: RawItem[] = [];
     let cursor = since;
-    for (const sym of watch.slice(0, 12)) {
+    const horizon = new Date(+now() - 18 * 3_600_000);
+    for (const sym of watch.slice(0, 20)) {
       for (const n of fhNews.parse(await fh("/company-news", { symbol: sym, from: addDays(today, -1), to: today }))) {
         const at = new Date(n.datetime * 1000);
-        if (at <= since) continue;
+        if (at < horizon) continue; // a company can be added at any time, so its whole window is read; repeats are dropped later
         if (at > cursor) cursor = at;
         items.push({ source: `finnhub:${slug(n.source)}`, id: `${sym}-${n.id}`, url: n.url, title: n.headline, text: excerptOf(n.summary || n.headline), tickers: [sym], publishedAt: at });
       }

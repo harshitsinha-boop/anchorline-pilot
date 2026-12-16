@@ -3,23 +3,45 @@
 exports[`the report > keeps its shape 1`] = `
 "[
  {
-  "p": [
+  "stats": [
    {
-    "text": "$100,000",
-    "bold": true
+    "label": "Portfolio",
+    "value": "$100,000"
    },
-   " in the portfolio. ",
-   "Since the start ",
    {
-    "text": "+0.00%"
+    "label": "Since the start",
+    "value": "+0.00%"
    },
-   ", against +0.00% for the S&P 500."
+   {
+    "label": "Completed trades",
+    "value": "0 of 20"
+   }
   ]
  },
  {
   "note": [
    "Nothing was bought or sold since the last report."
   ]
+ },
+ {
+  "h": "How we compare"
+ },
+ {
+  "bars": [
+   {
+    "label": "This pilot",
+    "value": 0,
+    "text": "+0.00%",
+    "who": "us"
+   },
+   {
+    "label": "S&P 500",
+    "value": 0,
+    "text": "+0.00%",
+    "who": "other"
+   }
+  ],
+  "caption": "Change since the pilot started."
  },
  {
   "h": "Planned for today's open (8)"
@@ -30,95 +52,111 @@ exports[`the report > keeps its shape 1`] = `
   ]
  },
  {
-  "list": [
-   [
-    {
-     "text": "LMNX",
-     "bold": true
-    },
-    ", about 5.8%. This is an earnings beat with specific figures, and the stock has moved only 2.5% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
-    {
-     "text": "SEC EDGAR 8-K filings",
-     "href": "https://example.com/mock-news/sec_8k-LMNX-2026-12-14T12%3A32"
-    }
-   ],
-   [
-    {
-     "text": "QCLD",
-     "bold": true
-    },
-    ", about 5.7%. This is a raised outlook with specific figures, and the stock has moved only 1.8% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
-    {
-     "text": "SEC EDGAR 8-K filings",
-     "href": "https://example.com/mock-news/sec_8k-QCLD-2026-12-14T10%3A38"
-    }
-   ],
-   [
-    {
-     "text": "TRSS",
-     "bold": true
-    },
-    ", about 5.4%. This is a drug or device approval with specific figures, and the stock has moved only 2.0% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
-    {
-     "text": "PR Newswire",
-     "href": "https://example.com/mock-news/prnewswire-TRSS-2026-12-14T11%3A54"
-    }
-   ],
-   [
-    {
-     "text": "NWRB",
-     "bold": true
-    },
-    ", about 5.7%. This is an earnings beat with specific figures, and the stock has moved only 0.6% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
-    {
-     "text": "SEC EDGAR 8-K filings",
-     "href": "https://example.com/mock-news/sec_8k-NWRB-2026-12-14T10%3A00"
-    }
-   ],
-   [
-    {
-     "text": "HLXB",
-     "bold": true
-    },
-    ", about 5.4%. This is a contract win with specific figures, and the stock has moved only 2.5% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
-    {
-     "text": "GlobeNewswire",
-     "href": "https://example.com/mock-news/globenewswire-HLXB-2026-12-14T10%3A19"
-    }
-   ],
-   [
-    {
-     "text": "PLMT",
-     "bold": true
-    },
-    ", about 5.4%. This is insider buying with specific figures, and the stock has moved only 0.9% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
-    {
-     "text": "SEC EDGAR Form 4 insider trades",
-     "href": "https://example.com/mock-news/sec_form4-PLMT-2026-12-14T11%3A35"
-    }
-   ],
-   [
-    {
-     "text": "ORBL",
-     "bold": true
-    },
-    ", about 5.5%. This is a share buyback with specific figures, and the stock has moved only 2.5% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
-    {
-     "text": "SEC EDGAR 8-K filings",
-     "href": "https://example.com/mock-news/sec_8k-ORBL-2026-12-14T11%3A16"
-    }
-   ],
-   [
-    {
-     "text": "VRDN",
-     "bold": true
-    },
-    ", about 4.7%. This is an analyst upgrade with specific figures, and the stock has moved only 1.2% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
-    {
-     "text": "Finnhub company news",
-     "href": "https://example.com/mock-news/finnhub-VRDN-2026-12-14T10%3A57"
-    }
-   ]
+  "cards": [
+   {
+    "tag": "LMNX",
+    "right": "about 5.8% of the portfolio",
+    "lines": [
+     [
+      "This is an earnings beat with specific figures, and the stock has moved only 2.5% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+      {
+       "text": "SEC EDGAR 8-K filings",
+       "href": "https://example.com/mock-news/sec_8k-LMNX-2026-12-14T12%3A32"
+      }
+     ]
+    ]
+   },
+   {
+    "tag": "QCLD",
+    "right": "about 5.7% of the portfolio",
+    "lines": [
+     [
+      "This is a raised outlook with specific figures, and the stock has moved only 1.8% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+      {
+       "text": "SEC EDGAR 8-K filings",
+       "href": "https://example.com/mock-news/sec_8k-QCLD-2026-12-14T10%3A38"
+      }
+     ]
+    ]
+   },
+   {
+    "tag": "TRSS",
+    "right": "about 5.4% of the portfolio",
+    "lines": [
+     [
+      "This is a drug or device approval with specific figures, and the stock has moved only 2.0% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+      {
+       "text": "PR Newswire",
+       "href": "https://example.com/mock-news/prnewswire-TRSS-2026-12-14T11%3A54"
+      }
+     ]
+    ]
+   },
+   {
+    "tag": "NWRB",
+    "right": "about 5.7% of the portfolio",
+    "lines": [
+     [
+      "This is an earnings beat with specific figures, and the stock has moved only 0.6% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+      {
+       "text": "SEC EDGAR 8-K filings",
+       "href": "https://example.com/mock-news/sec_8k-NWRB-2026-12-14T10%3A00"
+      }
+     ]
+    ]
+   },
+   {
+    "tag": "HLXB",
+    "right": "about 5.4% of the portfolio",
+    "lines": [
+     [
+      "This is a contract win with specific figures, and the stock has moved only 2.5% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+      {
+       "text": "GlobeNewswire",
+       "href": "https://example.com/mock-news/globenewswire-HLXB-2026-12-14T10%3A19"
+      }
+     ]
+    ]
+   },
+   {
+    "tag": "PLMT",
+    "right": "about 5.4% of the portfolio",
+    "lines": [
+     [
+      "This is insider buying with specific figures, and the stock has moved only 0.9% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+      {
+       "text": "SEC EDGAR Form 4 insider trades",
+       "href": "https://example.com/mock-news/sec_form4-PLMT-2026-12-14T11%3A35"
+      }
+     ]
+    ]
+   },
+   {
+    "tag": "ORBL",
+    "right": "about 5.5% of the portfolio",
+    "lines": [
+     [
+      "This is a share buyback with specific figures, and the stock has moved only 2.5% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+      {
+       "text": "SEC EDGAR 8-K filings",
+       "href": "https://example.com/mock-news/sec_8k-ORBL-2026-12-14T11%3A16"
+      }
+     ]
+    ]
+   },
+   {
+    "tag": "VRDN",
+    "right": "about 4.7% of the portfolio",
+    "lines": [
+     [
+      "This is an analyst upgrade with specific figures, and the stock has moved only 1.2% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+      {
+       "text": "Finnhub company news",
+       "href": "https://example.com/mock-news/finnhub-VRDN-2026-12-14T10%3A57"
+      }
+     ]
+    ]
+   }
   ]
  },
  {
@@ -141,22 +179,55 @@ exports[`the report > keeps its shape 1`] = `
   ]
  },
  {
-  "h": "Rules in force"
+  "h": "Limits right now"
+ },
+ {
+  "meters": [
+   {
+    "label": "Largest position",
+    "value": 0,
+    "limit": 10,
+    "text": "0.0% of a 10% maximum",
+    "kind": "cap"
+   },
+   {
+    "label": "Open positions",
+    "value": 0,
+    "limit": 10,
+    "text": "0 of 10 allowed",
+    "kind": "cap"
+   },
+   {
+    "label": "Cash",
+    "value": 100,
+    "limit": 15,
+    "text": "100.0%, must stay above 15%",
+    "kind": "floor"
+   }
+  ],
+  "caption": "A full bar on the first two means the limit is reached. On cash, the darker part is the minimum that must stay."
  },
  {
   "p": [
-   "Version 1. No stock above 10% (new positions up to 8%), at least 15% in cash, sold within 3 trading days, at most 10 positions."
+   "Rules version 1. No stock above 10% (new positions up to 8%), at least 15% in cash, sold within 3 trading days, at most 10 positions."
   ]
  },
  {
   "h": "Progress and running"
  },
  {
+  "meters": [
+   {
+    "label": "Completed trades",
+    "value": 0,
+    "limit": 20,
+    "text": "0 of 20, 4.0 a day needed",
+    "kind": "goal"
+   }
+  ]
+ },
+ {
   "rows": [
-   [
-    "Completed trades",
-    "0 of 20, 4.0 a day needed"
-   ],
    [
     "Cost of the last trading day",
     "no data yet"
@@ -176,17 +247,15 @@ exports[`the report > keeps its shape 1`] = `
   ]
  },
  {
-  "p": [
+  "buttons": [
    {
     "text": "Full detail for Karthik",
     "href": "http://localhost:3000/karthik"
    },
-   " · ",
    {
     "text": "Summary for Mr Anand",
     "href": "http://localhost:3000/owner"
    },
-   " · ",
    {
     "text": "A family's share",
     "href": "http://localhost:3000/family/family-01"

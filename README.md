@@ -134,7 +134,7 @@ Optional, before the first trade: `npm run seed-priors` sets starting trust from
 
 - **A few days prove little.** Twenty trades cannot show that the method works. The comparison with the S&P 500 is a fact about one week, not a forecast.
 - **Free prices.** Alpaca's free feed covers one exchange (IEX), so quotes can differ slightly from the whole market.
-- **Not yet run against live paid services.** Trading, Gemini and email were tested with the built-in mock and saved samples. The public press-release and FDA feeds were read live. Run the doctor and self-test before trusting it.
+- **Little live history.** News reading, Gemini, the risk gate, the Alpaca account and email replies were tested with real services on 16 December 2026, before the first session. Order placement had only been tested with the built-in mock by then.
 - **Some sources may refuse a server.** See [what was seen](docs/sources.md#what-was-seen-when-the-feeds-were-tested).
 - **Gaps.** A stop-loss limits a loss but cannot guarantee a price if a stock gaps down.
 - **Policy notes** are followed by judgement and not by code.

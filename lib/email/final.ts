@@ -12,7 +12,7 @@ import { now } from "../time/clock";
 import { etDate, fmtDay } from "../time/et";
 import { holdingDay } from "../time/sessions";
 import type { Block } from "./html";
-import { pct, usd } from "./report";
+import { compareBars, pct, usd } from "./report";
 import { tradeLines, type TradeLine } from "./report-data";
 import { base, sendEmail } from "./send";
 
@@ -54,14 +54,15 @@ export async function sendFinal(): Promise<string> {
   });
   await kvSet("final", { at: now().toISOString(), results: { ...r, trades: [] }, verdict: v });
   const blocks: Block[] = [
-    { p: [{ text: `The pilot ended at ${usd(r.equity)}, ${pct(r.returnPct)}. `, bold: true }, `The S&P 500 moved ${pct(r.spyPct)} over the same days. Putting everything into the hottest story each morning would have returned ${pct(r.anandPct)} (simulated).`] },
+    { stats: [{ label: "Final value", value: usd(r.equity) }, { label: "Result", value: pct(r.returnPct), tone: r.returnPct < 0 ? "bad" : "good" }, { label: "Completed trades", value: `${r.completed} of ${r.target}` }] },
+    compareBars(r.returnPct, r.spyPct, r.anandPct),
     { note: [{ text: `${VERDICT_WORDS[v.verdict]}. `, bold: true }, v.recommendation] },
     { h: "For" }, { list: v.case_for.map((x) => [x]) }, { h: "Against" }, { list: v.case_against.map((x) => [x]) },
     { h: "Results" }, { rows: [["Completed trades", `${r.completed} (target ${r.target})`], ["Win rate", r.winRate === null ? "no data" : `${r.winRate.toFixed(0)}% (${r.wins} of ${r.completed})`], ["Average result per trade", pct(r.avgReturnPct)], ["Average holding time", r.avgHoldDays === null ? "no data" : `${r.avgHoldDays.toFixed(1)} trading days`], ["Largest fall from a peak", pct(r.maxDrawdownPct)], ["Running cost", `${usd(r.costs.perDay, 2)} a day, ${r.costs.perTrade === null ? "no completed trades" : `${usd(r.costs.perTrade, 2)} per completed trade`}${r.costs.estimated ? " (estimated)" : ""}`]] },
     { h: `Were any rules broken? ${clean ? "No" : "Yes"}` }, { p: ["Checked against the broker's own account, orders and fills:"] }, { list: (r.audit?.checks ?? []).map((c) => [{ text: `${c.ok ? "Held" : "Broken"}: `, bold: true, tone: c.ok ? "good" : "bad" }, `${c.label}. ${c.value} (limit: ${c.limit})`]) }, ...(clean ? [] : [{ list: r.audit!.breaches.map((b) => [b.detail]) } as Block]),
     ...(r.trust.length ? [{ h: "Which sources earned or lost trust" } as Block, { rows: r.trust.map((t) => [t.name, `${t.from.toFixed(2)} → ${t.to.toFixed(2)}`]) } as Block] : []),
     ...(r.lessons.length ? [{ h: "What the system learned" } as Block, { list: r.lessons.map((l) => [l]) } as Block] : []),
-    { h: `Every completed trade (${r.trades.length})` }, { list: r.trades.map((t) => [{ text: t.ticker, bold: true }, ` ${pct(t.returnPct)} (${usd(t.pnlUsd ?? 0)}), sold because ${t.exit ?? "it was closed"}. Bought on: ${t.reason}. `, { text: t.sourceName, href: t.url }, " · ", { text: "trade card", href: t.card }]) },
+    { h: `Every completed trade (${r.trades.length})` }, ...(r.trades.length ? [{ bars: r.trades.map((t) => ({ label: t.ticker, value: t.returnPct ?? 0, text: pct(t.returnPct) })) } as Block] : []), { list: r.trades.map((t) => [{ text: t.ticker, bold: true }, ` ${pct(t.returnPct)} (${usd(t.pnlUsd ?? 0)}), sold because ${t.exit ?? "it was closed"}. Bought on: ${t.reason}. `, { text: t.sourceName, href: t.url }, " · ", { text: "trade card", href: t.card }]) },
   ];
   await sendEmail({ to: env().REPORT_TO, subject: `Anchorline pilot · final report · ${fmtDay(env().PILOT_START)} to ${fmtDay(env().PILOT_END)}`, title: "Final report on the news-driven pilot", blocks, kind: "final" });
   return `final report sent: ${VERDICT_WORDS[v.verdict]} (${base()})`;

@@ -9,7 +9,7 @@ The brief leaves the choice of sources to the system. These are the eight it fol
 | SEC EDGAR Form 4 | First-hand | 0.58 | Executives buying with their own money |
 | PR Newswire | Press wire | 0.55 | The company's own words at release; promotional |
 | GlobeNewswire | Press wire | 0.55 | The same, with other companies |
-| Business Wire | Press wire | 0.55 | The same, with other companies |
+| Business Wire | Press wire | 0.55 | The same. Its own feed was shut down, so its releases arrive through Alpaca News |
 | Benzinga via Alpaca News | News desk | 0.50 | Fast and already tagged by ticker; mixes fact and comment |
 | Finnhub company news | Collected | 0.45 | Wide coverage, uneven quality |
 
@@ -17,16 +17,18 @@ A publisher first seen inside a feed starts at 0.40, or 0.45 if it comes through
 
 ## What was seen when the feeds were tested
 
-Tested from a laptop on 15 December 2026. A cloud server may get different answers, so `npm run doctor` tests each one again.
+Tested from a laptop on 16 December 2026 with the real keys. A cloud server may get different answers, so `npm run doctor` tests each one again.
 
 | Source | Result |
 |---|---|
 | PR Newswire | Works |
-| GlobeNewswire | Refused the request (403) |
+| GlobeNewswire | Works |
 | Business Wire | The public feed has been switched off |
-| FDA | Blocked automated reading |
-| SEC EDGAR | Needs `SEC_USER_AGENT` with a real contact address, so it was tested on saved samples |
-| Alpaca News, Finnhub, FRED | Need keys, so they were tested on saved samples |
+| FDA | Works |
+| SEC EDGAR 8-K | Works |
+| SEC EDGAR Form 4 | Answers. No large insider purchase in the sample |
+| Alpaca News | Works: 373 items in 18 hours. It labels all of them Benzinga, but none linked there, so each story is credited to the site it links to |
+| Finnhub | Answers. Its links lead to open stories, mostly at Yahoo Finance. It is asked about stocks held, on the watchlist, or in the news with a link we could not confirm |
 
 A source that fails is shown on `/status` and skipped. The others carry on.
 
@@ -47,5 +49,7 @@ Before go-live, `npm run seed-priors` can set the starting trust of Alpaca's new
 ## What is never used
 
 - A story whose link does not open, or that sits behind a paywall.
+- A story from a news feed whose link leads to a list page, a page not in English, or a page that does not carry the headline. The company is then looked up at Finnhub instead.
+- A story that does not name the US company behind the ticker. TSCO is Tesco in London and Tractor Supply in New York.
 - A story older than 18 hours before the open, or two hours during the day.
 - A story that tries to give the system instructions. It is stored, labelled and ignored.

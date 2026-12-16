@@ -4,6 +4,12 @@
 
 - The live site left demonstration mode at about 10:30 AM IST, with a starting balance of $100,000.
 - The pilot window is now 16–23 December 2026, six trading days. The brief said 14–18 December, before the submission deadline moved by three days.
+- Emails have a new design with charts: results by day, the pilot against the S&P 500, the account against its limits, and rule changes as before and after.
+- News links: each story is credited to the site it links to, and the page must be one English story that carries the headline. Alpaca labelled everything Benzinga, and some links led to list pages or translations.
+- A story must name the US company behind its ticker. A Tesco story had arrived tagged TSCO, which in New York is Tractor Supply.
+- Business Wire releases now come through Alpaca, because its own feed was shut down. Slow sources get 60 seconds instead of 25, since SEC filings took 23.
+- Fixed: family pages and single-trade pages failed with live data, because they asked Alpaca for the trading calendar in a way saved pages do not allow.
+- Fixed: the app accepted AgentMail's instant notifications but ignored their content, so emails waited for the five-minute check.
 - The public pages shorten every email address except the report's recipient and the system's own inbox.
 
 The phases below were built on 15 December 2026, with later fixes added in place.

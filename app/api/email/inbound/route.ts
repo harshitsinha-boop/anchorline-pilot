@@ -19,7 +19,8 @@ export async function POST(req: Request) {
   const body = await req.text();
   let raw: unknown;
   try {
-    raw = new Webhook(secret).verify(body, { "svix-id": req.headers.get("svix-id") ?? "", "svix-timestamp": req.headers.get("svix-timestamp") ?? "", "svix-signature": req.headers.get("svix-signature") ?? "" });
+    new Webhook(secret).verify(body, { "svix-id": req.headers.get("svix-id") ?? "", "svix-timestamp": req.headers.get("svix-timestamp") ?? "", "svix-signature": req.headers.get("svix-signature") ?? "" });
+    raw = JSON.parse(body); // verify() only throws or returns; it does not hand back the content
   } catch { return Response.json({ ok: false, error: "bad signature" }, { status: 401 }); }
   const p = payload.safeParse(raw);
   if (!p.success || !p.data.event_type.startsWith("message.received") || !p.data.message) return Response.json({ ok: true, ignored: true });

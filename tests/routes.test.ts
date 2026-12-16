@@ -7,6 +7,7 @@ import { POST as selftest } from "@/app/api/admin/selftest/route";
 import { POST as pause } from "@/app/api/admin/pause/route";
 import { POST as tickRoute } from "@/app/api/tick/route";
 import { getBroker } from "@/lib/broker";
+import { mockDeliver } from "@/lib/email/mailer";
 import { getRules } from "@/lib/rules";
 import { fresh } from "./helpers/db";
 
@@ -35,6 +36,13 @@ describe("the email webhook", () => {
     expect((await inbound(req(signed(body), body.replace("x", "y")))).status).toBe(401);
     expect((await inbound(req(signed(body, new Date(Date.now() - 600_000)), body))).status).toBe(401);
     expect((await inbound(req(signed(body), body))).status).toBe(200);
+  });
+  it("stores the email a signed call announces, once", async () => {
+    vi.stubEnv("AGENTMAIL_WEBHOOK_SECRET", wh);
+    const m = await mockDeliver({ from: "stranger@example.com", subject: "Hello", text: "Hi", receivedAt: new Date("2026-12-14T13:00:00Z").toISOString() });
+    const body = JSON.stringify({ event_type: "message.received", message: { message_id: m.messageId, inbox_id: "pilot@mock.invalid" } });
+    expect(await (await inbound(req(signed(body), body))).json()).toEqual({ ok: true, stored: true });
+    expect(await (await inbound(req(signed(body), body))).json()).toEqual({ ok: true, stored: false });
   });
   it("stays shut without a secret", async () => { vi.stubEnv("AGENTMAIL_WEBHOOK_SECRET", ""); expect((await inbound(req())).status).toBe(503); });
 });

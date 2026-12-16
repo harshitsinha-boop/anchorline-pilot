@@ -18,7 +18,7 @@ import { base } from "./send";
 export interface TradeLine { id: string; ticker: string; qty: number; price: number | null; exitPrice: number | null; pnlUsd: number | null; returnPct: number | null; reason: string; url: string; sourceName: string; exit: string | null; card: string; deadline: Date; day: number; unrealizedUsd: number | null; unrealizedPct: number | null; lastPrice: number | null; trimmed: number }
 export interface ReportData {
   date: string; baseline: Baseline | null; first: boolean; since: Date | null;
-  equity: number; cash: number; dayPct: number | null; sincePct: number; spyPct: number | null; anandPct: number | null;
+  equity: number; cash: number; days: { date: string; pct: number }[]; dayPct: number | null; sincePct: number; spyPct: number | null; anandPct: number | null;
   bought: TradeLine[]; sold: TradeLine[]; trimmed: TradeLine[]; open: TradeLine[];
   planned: { ticker: string; weightPct: number | null; thesis: string; url: string; sourceName: string }[]; ideas: { ticker: string; title: string; url: string; why: string }[];
   why: string; ruleVersion: number; rules: Rules; ruleChanges: { version: number; at: Date; lines: string[]; note: string | null }[];
@@ -88,6 +88,8 @@ export async function collectReport(): Promise<ReportData> {
   const before = prev ? prevSession(await getSessions(), prev.date) : null;
   const closes = await db.select().from(snapshots).where(inArray(snapshots.kind, ["close", "baseline"])).orderBy(asc(snapshots.at));
   const atPrev = closes.filter((c) => prev && c.date <= prev.date).at(-1), atBefore = closes.filter((c) => (before ? c.date <= before.date : false) || c.kind === "baseline").filter((c) => c !== atPrev).at(-1);
+  const byDay = [...new Map(closes.map((c) => [c.kind === "baseline" ? "start" : c.date, c.equity])).entries()];
+  const days = byDay.slice(1).map(([d, e], i) => ({ date: d, pct: ((e - byDay[i]![1]) / byDay[i]![1]) * 100 })).slice(-6);
   const [spy] = await db.select({ s: snapshots.spyClose }).from(snapshots).where(sql`${snapshots.spyClose} is not null`).orderBy(desc(snapshots.at)).limit(1);
   const [an] = await db.select().from(anandMode).orderBy(desc(anandMode.date)).limit(1);
   const [bought, sold, openRows] = await Promise.all([
@@ -104,7 +106,7 @@ export async function collectReport(): Promise<ReportData> {
   const [cost] = await db.select().from(dailyCosts).where(eq(dailyCosts.date, prev && prev.date < date ? prev.date : cd));
   const planned = pl.map(({ p, e }) => ({ ticker: p.ticker, weightPct: gs.filter((g) => g.proposalId === p.id).at(-1)?.finalWeightPct ?? null, thesis: p.thesis, url: e.url, sourceName: sourceDef(e.source).name }));
   return {
-    date, baseline, first: !last, since, equity: acct.equity, cash: acct.cash,
+    date, baseline, first: !last, since, days, equity: acct.equity, cash: acct.cash,
     dayPct: atPrev && atBefore ? ((atPrev.equity - atBefore.equity) / atBefore.equity) * 100 : null, sincePct: baseline ? ((acct.equity - baseline.equity) / baseline.equity) * 100 : 0,
     spyPct: baseline?.spy && spy?.s ? ((spy.s - baseline.spy) / baseline.spy) * 100 : null, anandPct: baseline && an ? ((an.equity - baseline.equity) / baseline.equity) * 100 : null,
     bought: await tradeLines(bought), sold: await tradeLines(sold), trimmed: await tradeLines(trimmed), open: await tradeLines(openRows), planned, ideas: await ideasNotTraded(date), why: planned.length ? "" : await quietReason(date, cur.rules),

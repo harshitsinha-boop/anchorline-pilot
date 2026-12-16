@@ -1,7 +1,7 @@
 import { XMLParser } from "fast-xml-parser";
 import { FEEDS } from "../config/sources";
 import { getText } from "./http";
-import { decodeEntities, excerptOf, htmlToText, tickersInText } from "./text";
+import { articleBody, decodeEntities, excerptOf, htmlToText, tickersInText } from "./text";
 import type { NewsSource, RawItem } from "./types";
 
 const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@", isArray: (n) => n === "item" || n === "category" });
@@ -34,7 +34,7 @@ function wire(key: string, feed: string, opts: { openArticle: boolean; keep?: (i
         if (opts.openArticle) {
           try {
             const page = await getText(i.link, { timeoutMs: 8000 });
-            const body = /<section[^>]*release-body[\s\S]*?<\/section>/i.exec(page)?.[0] ?? /<article[\s\S]*?<\/article>/i.exec(page)?.[0] ?? /<div[^>]*(?:main-body|article-body|bw-release)[\s\S]*<\/div>/i.exec(page)?.[0];
+            const body = articleBody(page);
             if (body) text = htmlToText(body);
             if (!tickers.length) tickers = tickersInText(text.slice(0, 6000)).slice(0, 3);
           } catch { /* keep the summary */ }
@@ -47,5 +47,4 @@ function wire(key: string, feed: string, opts: { openArticle: boolean; keep?: (i
 }
 export const prNewswire = wire("prnewswire", FEEDS.prnewswire, { openArticle: true });
 export const globeNewswire = wire("globenewswire", FEEDS.globenewswire, { openArticle: true });
-export const businessWire = wire("businesswire", FEEDS.businesswire, { openArticle: true });
 export const fda = wire("fda", FEEDS.fda, { openArticle: true, keep: (i) => /approv|clear|authoriz|reject/i.test(i.title) });

@@ -29,7 +29,7 @@ export class AlpacaBroker implements Broker {
   readonly name = "alpaca-paper" as const;
   private assets = new Map<string, Asset | null>();
 
-  private async req(base: "trading" | "data", path: string, init?: { method?: string; body?: unknown }): Promise<unknown> {
+  private async req(base: "trading" | "data", path: string, init?: { method?: string; body?: unknown; keepSeconds?: number }): Promise<unknown> {
     assertPaperOnly(); // re-checked on every call
     const e = env();
     if (!e.ALPACA_API_KEY_ID || !e.ALPACA_API_SECRET_KEY) throw new Error("Alpaca keys are not configured");
@@ -39,7 +39,7 @@ export class AlpacaBroker implements Broker {
       let res: Response;
       try {
         res = await fetch(url, {
-          method, cache: "no-store", signal: AbortSignal.timeout(12_000),
+          method, ...(init?.keepSeconds ? { next: { revalidate: init.keepSeconds } } : { cache: "no-store" as const }), signal: AbortSignal.timeout(12_000),
           headers: { "APCA-API-KEY-ID": e.ALPACA_API_KEY_ID, "APCA-API-SECRET-KEY": e.ALPACA_API_SECRET_KEY, ...(init?.body ? { "content-type": "application/json" } : {}) },
           body: init?.body ? JSON.stringify(init.body) : undefined,
         });
@@ -57,8 +57,9 @@ export class AlpacaBroker implements Broker {
     try { return await p; } catch (e) { if (e instanceof AlpacaError && e.status === 404) return null; throw e; }
   }
 
+  /** Pages call this, and they are saved copies: Next.js refuses to refresh one that makes a "no-store" request. */
   async getSessions(start: string, end: string) {
-    const rows = z.array(z.object({ date: z.string(), open: z.string(), close: z.string() })).parse(await this.req("trading", `/v2/calendar?start=${start}&end=${end}`));
+    const rows = z.array(z.object({ date: z.string(), open: z.string(), close: z.string() })).parse(await this.req("trading", `/v2/calendar?start=${start}&end=${end}`, { keepSeconds: 3600 }));
     return rows.map(toSession);
   }
   async isOpen() { return z.object({ is_open: z.boolean() }).parse(await this.req("trading", "/v2/clock")).is_open; }

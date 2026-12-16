@@ -8,7 +8,7 @@ import { getRules } from "../rules";
 import { fmtEt } from "../time/et";
 import type { Block, Inline } from "./html";
 import { collectReport, EXIT_WORDS, ruleSummary } from "./report-data";
-import { pct, usd } from "./report";
+import { limitMeters, pct, usd } from "./report";
 import { base } from "./send";
 
 /** Answers come from stored records only. Settings, keys and addresses are never part of the facts the model sees. */
@@ -34,7 +34,8 @@ export async function answer(question: string, tickers: string[]): Promise<Block
   const cited = [...new Set([...named.map((n) => n.t.id), ...a.tradeIds])].flatMap((i) => known.get(i) ?? []).slice(0, 6);
   return [
     ...a.answer.split(/\n{2,}/).map((x) => ({ p: [x.trim()] }) as Block),
-    ...(cited.length ? [{ p: ["Records:"] } as Block, { list: cited.map((c) => [{ text: c.t.ticker, bold: true }, " ", { text: "trade card", href: `${base()}/trades/${c.t.id}` }, " · ", { text: "news source", href: c.e.url }] as Inline[]) } as Block] : []),
-    { p: ["Everything else is on ", { text: "the dashboard", href: `${base()}/karthik` }, "."] },
+    ...(cited.length ? [{ h: "The records behind this" } as Block, { cards: cited.map((c) => ({ tag: c.t.ticker, right: c.t.status === "closed" ? { text: `${pct(c.t.returnPct)} (${usd(c.t.pnlUsd ?? 0)})`, bold: true, tone: (c.t.pnlUsd ?? 0) < 0 ? "bad" : "good" } : c.t.status, lines: [[`${c.e.title}. `, { text: "Trade card", href: `${base()}/trades/${c.t.id}` }, " · ", { text: "News source", href: c.e.url }] as Inline[]] })) } as Block] : []),
+    ...(named.length ? [] : [{ h: "Where the account stands" } as Block, { stats: [{ label: "Portfolio", value: usd(d.equity) }, { label: "Since the start", value: pct(d.sincePct) }, { label: "Completed trades", value: `${pace.completed} of ${pace.target}` }] } as Block, limitMeters(d)]),
+    { buttons: [{ text: "Open the dashboard", href: `${base()}/karthik` }, { text: "Rules and history", href: `${base()}/rules` }] },
   ];
 }

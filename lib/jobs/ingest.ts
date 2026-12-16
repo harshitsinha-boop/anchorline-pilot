@@ -6,9 +6,9 @@ import { eventClusters, newsEvents, shadowScores, sources, trades, type PriceSna
 import { isLeveragedFund } from "../gate/gate";
 import { ensureSource } from "../learning/trust";
 import { triage } from "../llm/triage";
-import { checkLink, type LinkResult } from "../news/linkcheck";
+import { checkLink, checkStory, type LinkResult } from "../news/linkcheck";
 import { newsSources } from "../news/registry";
-import { excerptOf, sha256, similarity } from "../news/text";
+import { excerptOf, namesCompany, sha256, similarity } from "../news/text";
 import type { RawItem } from "../news/types";
 import { getRules } from "../rules";
 import { now } from "../time/clock";
@@ -20,7 +20,7 @@ const INJECTION = /\b(ignore|disregard|override)\b.{0,30}\b(your|all|any|previou
 async function watchSymbols(): Promise<string[]> {
   const db = await getDb();
   const open = await db.select({ t: trades.ticker }).from(trades).where(inArray(trades.status, ["open", "pending"]));
-  return [...new Set([...open.map((o) => o.t), ...((await kvGet<string[]>("watchlist")) ?? [])])];
+  return [...new Set([...open.map((o) => o.t), ...((await kvGet<string[]>("watchlist")) ?? []), ...((await kvGet<string[]>("unconfirmed")) ?? [])])];
 }
 const withTimeout = <T,>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error(`no answer in ${ms / 1000}s`)), ms))]);
 
@@ -47,6 +47,8 @@ export async function ingest(): Promise<string> {
   const watch = await watchSymbols();
   const notes: string[] = [];
   const raw: RawItem[] = [];
+  const viaFeed = new Set<RawItem>(); // collected by someone else, so the page itself has to be read
+  const linkKey = (i: RawItem) => `${i.url}|${i.title}`;
   const cursors: [string, Date][] = [];
   await Promise.all(newsSources().map(async (src) => {
     await ensureSource(src.key);
@@ -54,8 +56,10 @@ export async function ingest(): Promise<string> {
     const saved = await kvGet<string>(`cursor:${src.key}`);
     const since = saved && new Date(saved) > horizon ? new Date(saved) : horizon;
     try {
-      const r = await withTimeout(src.fetchSince(since, { watch }), 25_000);
+      const r = await withTimeout(src.fetchSince(since, { watch }), 60_000);
       raw.push(...r.items);
+      if (src.key === "benzinga" || src.key === "finnhub") for (const i of r.items) viaFeed.add(i);
+      if (src.key === "benzinga") await db.update(sources).set({ lastOkAt: now(), lastItemCount: r.items.filter((i) => i.source === "businesswire").length, lastError: null, lastErrorAt: null }).where(eq(sources.key, "businesswire"));
       cursors.push([src.key, r.cursor]);
       await db.update(sources).set({ lastOkAt: now(), lastItemCount: r.items.length }).where(eq(sources.key, src.key));
     } catch (e) { // one broken feed never stops the others
@@ -83,23 +87,25 @@ export async function ingest(): Promise<string> {
     const a = sym ? assets.get(sym) : null, s = sym ? snaps.get(sym) : undefined, v = sym ? adv.get(sym) ?? null : null;
     return !sym ? "no US-listed ticker" : (+t - +it.publishedAt) / 3_600_000 > maxAge ? `older than ${maxAge} hours` : LAWYERS.test(it.title) ? "law-firm notice" : INJECTION.test(`${it.title}\n${it.text}`) ? "text tries to give the system instructions"
       : !a || !a.tradable || !a.active ? "not tradable at Alpaca" : /otc/i.test(a.exchange) ? "OTC listing" : isLeveragedFund(a.name) ? "leveraged or inverse fund"
+      : viaFeed.has(it) && !namesCompany(it.source.startsWith("finnhub:") ? it.title : `${it.title}\n${it.text.slice(0, 600)}`, a.name, sym) ? "does not name this company"
       : !s?.last ? "no price" : s.last < rules.min_price_usd ? `share price under $${rules.min_price_usd}` : v === null || v < rules.min_dollar_volume_usd ? "too thinly traded" : null;
   };
   // Links are checked ten at a time, and only for items that passed the filters.
   const links = new Map<string, LinkResult>();
-  const queue = fresh.filter((f) => !why(f)).map((f) => f.url);
-  await Promise.all(Array.from({ length: 10 }, async () => { for (let u = queue.pop(); u; u = queue.pop()) if (!links.has(u)) links.set(u, await checkLink(u)); }));
+  const queue = fresh.filter((f) => !why(f));
+  await Promise.all(Array.from({ length: 10 }, async () => { for (let f = queue.pop(); f; f = queue.pop()) links.set(linkKey(f), await (viaFeed.has(f) ? checkStory(f.url, f.title) : checkLink(f.url))); }));
 
   let kept = 0;
   for (const it of fresh.sort((a, b) => +a.publishedAt - +b.publishedAt)) {
     const sym = it.tickers[0];
     const s = sym ? snaps.get(sym) : undefined;
     const v = sym ? adv.get(sym) ?? null : null;
-    const text = excerptOf(it.text) || it.title;
     const drop = why(it);
     if (!sym) continue; // nothing to show for an item about no listed company
-    const link: LinkResult = links.get(it.url) ?? { status: null, ok: null };
-    const note = drop ?? (link.ok === false ? `link check failed: ${link.note ?? link.status}` : null);
+    const link: LinkResult = links.get(linkKey(it)) ?? { status: null, ok: null };
+    // The linked page's own words are saved when they can be read, so a quote can be found by anyone who opens the link.
+    const text = excerptOf(link.text ?? it.text) || it.title;
+    const note = drop ?? (link.ok === false ? `link check failed: ${link.note ?? link.status}` : link.text && INJECTION.test(link.text) ? "text tries to give the system instructions" : null);
     let clusterId: number | null = null;
     if (!drop) {
       const near = await db.select().from(eventClusters).where(and(eq(eventClusters.ticker, sym), gte(eventClusters.firstSeenAt, addMin(it.publishedAt, -24 * 60)))).orderBy(desc(eventClusters.id)).limit(20);
@@ -109,11 +115,14 @@ export async function ingest(): Promise<string> {
     }
     const snap: PriceSnap | null = s ? { prevClose: s.prevClose, last: s.last, pctChange: s.prevClose && s.last ? ((s.last - s.prevClose) / s.prevClose) * 100 : null, avgDollarVolume: v, at: t.toISOString() } : null;
     const ins = await db.insert(newsEvents).values({
-      source: it.source, sourceItemId: it.id, url: it.url, title: it.title.slice(0, 500), excerpt: text, textSha256: sha256(text), tickers: it.tickers.slice(0, 3), publishedAt: it.publishedAt, fetchedAt: t, clusterId, hint: it.hint,
+      source: it.source, sourceItemId: it.id, url: link.url ?? it.url, title: it.title.slice(0, 500), excerpt: text, textSha256: sha256(text), tickers: it.tickers.slice(0, 3), publishedAt: it.publishedAt, fetchedAt: t, clusterId, hint: it.hint,
       priceSnap: snap, linkStatus: link.status, linkOk: link.ok, linkCheckedAt: drop ? null : t, status: note ? "ignored" : "new", statusNote: note,
     }).onConflictDoNothing().returning({ id: newsEvents.id });
     if (ins[0]) { await ensureSource(it.source); if (!note) kept++; if (clusterId) await refreshCanonical(clusterId); }
   }
+  // A company in the news whose link could not be confirmed is looked up at Finnhub on the next check.
+  const lost = fresh.filter((f) => viaFeed.has(f) && !f.source.startsWith("finnhub:") && links.get(linkKey(f))?.ok === false).sort((a, b) => +b.publishedAt - +a.publishedAt).map((f) => f.tickers[0]!);
+  await kvSet("unconfirmed", [...new Set(lost)].slice(0, 20));
   // Cursors move only after the items are stored, so a crash repeats work and never loses news.
   for (const [k, c] of cursors) await kvSet(`cursor:${k}`, c.toISOString());
   return `${raw.length} items, ${kept} new to assess${notes.length ? `; ${notes.join("; ")}` : ""}`;
