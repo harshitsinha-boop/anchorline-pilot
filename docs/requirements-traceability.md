@@ -14,7 +14,7 @@ Every requirement in it is listed here with the phase and the code that delivers
 | R5 | The committee can see **why** each trade was made | P4, P7 | `/trades/[id]` trade card |
 | R6 | No single bad decision can wipe out the portfolio | P4 | Position cap, cash floor, stop-loss on every entry, daily loss halt (`lib/gate/gate.ts`) |
 | R7 | Goal: grow the $100,000 as much as possible | P3, P4 | Decision prompt, conviction × trust sizing (`lib/gate/sizing.ts`) |
-| R8 | Runs on every US trading day, 14–18 December 2026 | P1, P4 | `PILOT_START` / `PILOT_END` in config, Alpaca trading calendar |
+| R8 | Runs on every US trading day in the window: 14–18 December 2026 in the brief, 16–23 December as run (see Test window below) | P1, P4 | `PILOT_START` / `PILOT_END` in config, Alpaca trading calendar |
 | R9 | Every position is opened because of a specific news event | P4 | Gate check 3; `trades.event_id` is `NOT NULL` |
 | R10 | Every position is sold within three trading days | P1, P4 | `computeDeadline()`; `exits` job; overdue safety net in `monitor` |
 | R11 | No single stock above 10% of the portfolio | P4 | Gate check 5; drift trim in `lib/jobs/compliance.ts` |
@@ -46,7 +46,7 @@ Every requirement in it is listed here with the phase and the code that delivers
 | Topic | Brief | Build prompt | What we do |
 |---|---|---|---|
 | Submission deadline | 13 Dec 2026, end of day | Extended to 16 Dec 2026, 11:59 PM IST | Follow the extension. No date is hard-coded |
-| Test window | 14–18 Dec 2026 | May shift; unconfirmed | `PILOT_START` / `PILOT_END` in config, defaulting to the brief |
+| Test window | 14–18 Dec 2026 | May shift; unconfirmed | Run from 16 to 23 Dec 2026. The submission deadline moved three days, so the window moves with it: five trading days from 17 Dec end on 23 Dec, because markets close on 19 and 20 Dec. 16 Dec is added as the first live day. This is the team's choice, not a confirmed instruction. `PILOT_START` / `PILOT_END` set it; the code's default is still the brief's dates |
 | Following Karthik's changes | "Follow it from then on", with no exceptions | Changes that weaken a core safety rule need a one-time code | Ordinary changes apply at once. Only the few listed weakening changes wait for a confirmation reply, and the reply says so. **Tension:** if nobody answers the code request, that change is not applied |
 | Position limit | 10% of the portfolio | 8% at entry, 10% cap, trim at 9.5% | Stricter than the brief, so it always satisfies it |
 | News ingestion hours | Not stated | 04:00–16:00 ET | Extended to 20:00 ET (config), because most earnings are released after the close |

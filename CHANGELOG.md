@@ -1,6 +1,11 @@
 # Changelog
 
-All work was done on 15 December 2026.
+## 16 December 2026: live
+
+- The live site left demonstration mode at about 10:30 AM IST, with a starting balance of $100,000.
+- The pilot window is now 16–23 December 2026, six trading days. The brief said 14–18 December, before the submission deadline moved by three days.
+
+The phases below were built on 15 December 2026, with later fixes added in place.
 
 ## P9: documentation and automation
 

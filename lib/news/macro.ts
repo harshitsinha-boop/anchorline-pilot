@@ -7,7 +7,7 @@ import { getJson } from "./http";
 
 export interface MacroRelease { date: string; time: string; name: string; major: boolean; url: string }
 const BLS = "https://www.bls.gov/schedule/2026/12_sched_list.htm", CENSUS = "https://www.census.gov/economic-indicators/calendar-listview-2026.html", BEA = "https://www.bea.gov/news/schedule", FED = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm";
-/** Copied from the official release calendars on 2026-12-15. Major releases pause new entries for 10 minutes on either side. */
+/** Copied from the official release calendars on 2026-12-15 and 16. Major releases pause new entries for 10 minutes on either side. */
 export const MACRO: MacroRelease[] = [
   { date: "2026-12-15", time: "08:30", name: "Producer Price Index (November)", major: true, url: "https://www.bls.gov/schedule/news_release/ppi.htm" },
   { date: "2026-12-16", time: "08:30", name: "Advance retail sales (November)", major: true, url: CENSUS },
@@ -19,6 +19,8 @@ export const MACRO: MacroRelease[] = [
   { date: "2026-12-18", time: "10:00", name: "State employment and unemployment (November)", major: false, url: BLS },
   { date: "2026-12-23", time: "08:30", name: "GDP, third estimate (Q3)", major: true, url: BEA },
   { date: "2026-12-23", time: "08:30", name: "Personal income and outlays, PCE prices (November)", major: true, url: BEA },
+  { date: "2026-12-23", time: "08:30", name: "Durable goods orders, advance (November)", major: false, url: CENSUS },
+  { date: "2026-12-23", time: "10:00", name: "New residential sales (November)", major: false, url: CENSUS },
   { date: "2027-01-08", time: "08:30", name: "Employment Situation (December)", major: true, url: "https://www.bls.gov/schedule/2027/01_sched_list.htm" },
   { date: "2027-01-13", time: "08:30", name: "Consumer Price Index (December)", major: true, url: "https://www.bls.gov/schedule/2027/01_sched_list.htm" },
   { date: "2027-01-27", time: "14:00", name: "FOMC rate decision", major: true, url: FED },
