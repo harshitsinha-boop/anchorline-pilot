@@ -19,7 +19,7 @@ A learning exercise with no real money. Nothing here is investment advice.
 | | |
 |---|---|
 | Dashboard | https://anchorline-pilot-opal.vercel.app |
-| Email address of the system | *Add the AgentMail address here* |
+| Email address of the system | `harshit-boop@agentmail.to` |
 
 Pages, with no login: `/` overview, `/karthik`, `/family/family-01`, `/owner`, `/trades`, `/ideas`, `/rules`, `/inbox`, `/sources`, `/status`, `/verify`.
 
