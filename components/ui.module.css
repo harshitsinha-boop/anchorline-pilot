@@ -10,6 +10,9 @@
 .head { margin: 30px 0 26px; display: grid; gap: 10px; }
 .head h1 { font: 700 clamp(30px, 4.4vw, 46px)/1.08 var(--font-grotesk), sans-serif; letter-spacing: -.025em; text-wrap: balance; }
 .head p { color: var(--soft); max-width: 68ch; font-size: 16px; }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 8px 0 6px; } .pick label { font-weight: 600; font-size: 16px; }
+.pick select { min-height: 50px; min-width: 220px; padding: 0 44px 0 18px; border-radius: 12px; border: 1.5px solid var(--violet); font-size: 18px; font-weight: 600; cursor: pointer; appearance: none;
+  background: #07130c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2398e5bb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E") no-repeat right 17px center; } .pick select:hover { border-color: var(--tint); }
 .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
 .facts b { font-weight: 500; color: var(--soft); }
 .dotg::before, .dotr::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; background: var(--muted); }
@@ -56,7 +59,7 @@
 @media (max-width: 899px) {
   .page { --pad: 16px; }
   .page { padding: 12px 16px 32px; } .sub { margin-inline: -16px; padding-inline: 16px; margin-top: 16px; } .wide { grid-template-columns: minmax(0, 1fr); } .head { margin: 22px 0 20px; }
-  .filters input { flex-basis: 100%; } .filters select { flex: 1 1 0; }
+  .filters input { flex-basis: 100%; } .filters select { flex: 1 1 0; } .pick select { flex: 1 1 100%; }
   .cards thead { display: none; } .cards tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; padding: 16px 0; border-top: 1px solid var(--hair); } .cards tr:first-child { border-top: 0; padding-top: 0; }
   .cards .num + :not(.num) { padding-left: 0 !important; }
   .cards td { border: 0; padding: 0 !important; text-align: left !important; white-space: normal; min-width: 0; } .cards td[data-l]::before { content: attr(data-l); display: block; font-size: 12px; color: var(--muted); } .cards td.full { grid-column: 1 / -1; }
