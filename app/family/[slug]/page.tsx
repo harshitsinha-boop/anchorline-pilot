@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { Chart } from "@/components/Chart";
+import { getPulse } from "@/lib/view/pulse";
+import { NextUp, Timeline } from "@/components/Pulse";
 import { Shell } from "@/components/Shell";
 import { Card, Empty, KV, pct, s, Tag, To, tone, usd } from "@/components/ui";
 import { FAMILIES, FAMILIES_LABEL } from "@/lib/config/families";
@@ -14,7 +16,7 @@ export default async function Page({ params }: P) {
   const { slug } = await params;
   const def = FAMILIES.find((f) => f.slug === slug);
   if (!def) notFound();
-  const f = await getFamily(slug);
+  const [f, p] = await Promise.all([getFamily(slug), getPulse()]);
   const ch = f?.value != null ? ((f.value - f.put) / f.put) * 100 : null;
   return (
     <Shell active={`/family/${slug}`} title={`${def.name}: your share`} lead="What your money is worth, and what happened to it, in plain words.">
@@ -32,6 +34,8 @@ export default async function Page({ params }: P) {
         <Card title="How your money is protected">{f ? <ul className={s.list}><li>No single company gets more than {f.rules.max_position_pct}% of the money, so one bad choice cannot do great harm.</li><li>At least {f.rules.min_cash_pct}% was set aside as cash before each purchase.</li><li>Nothing is held for more than {f.rules.max_hold_days} trading days.</li><li>Every purchase has a limit on how far it may fall before it is sold.</li><li>Nothing is bought with borrowed money.</li><li>{f.breaches === null ? "These rules have not been checked yet." : f.breaches === 0 ? "These rules have not been broken once." : `These rules were broken ${f.breaches} times. Karthik can see each case.`}</li></ul> : <Empty />}</Card>
       </div>
       <Card>{f && f.path.length > 1 ? <Chart title="Your share, day by day" labels={f.path.map((p, i) => (i === 0 ? `${fmtDay(p.date)}, start` : `${fmtDay(p.date)}, close`))} days={f.path.flatMap((p, i) => (i === 0 || p.date !== f.path[i - 1]!.date ? [{ i, label: fmtDay(p.date) }] : []))} series={[{ key: "v", name: "Your share", color: "var(--c1)", area: true, values: f.path.map((p) => p.value) }]} height={200} /> : <Empty>The chart starts after the first close.</Empty>}</Card>
+      <NextUp p={p} />
+      <Timeline p={p} />
       <Card title="How your share is worked out"><KV rows={[["You put in", usd(def.contributionUsd)], ["Your units", def.units.toLocaleString("en-US")], ["Your part of the whole", f ? `${f.share.toFixed(1)}%` : "no data"], ["One unit is worth", f?.unit != null ? `$${f.unit.toFixed(2)}` : "no data"]]} /></Card>
       <Card title="Other families"><p className={s.row}>{FAMILIES.map((x) => (x.slug === slug ? <strong key={x.slug}>{x.name}</strong> : <To key={x.slug} href={`/family/${x.slug}`}>{x.name}</To>))}</p></Card>
     </Shell>

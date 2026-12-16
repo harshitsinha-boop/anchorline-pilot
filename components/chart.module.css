@@ -14,8 +14,8 @@
 .main { fill: none; stroke-width: 2.25; stroke-linejoin: round; }
 .thin { fill: none; stroke-width: 1.5; stroke-linejoin: round; }
 .cross { stroke: rgba(255, 255, 255, .4); stroke-width: 1; }
-.dot { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; box-shadow: 0 0 0 2px #0b0714; pointer-events: none; }
-.tip { position: absolute; top: 0; z-index: 3; display: grid; gap: 3px; padding: 10px 12px; border-radius: 10px; background: #150d26; border: 1px solid var(--line); font-size: 12.5px; color: var(--soft); white-space: nowrap; pointer-events: none; box-shadow: 0 10px 30px rgba(0, 0, 0, .6); }
+.dot { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; box-shadow: 0 0 0 2px #07130c; pointer-events: none; }
+.tip { position: absolute; top: 0; z-index: 3; display: grid; gap: 3px; padding: 10px 12px; border-radius: 10px; background: #0d2317; border: 1px solid var(--line); font-size: 12.5px; color: var(--soft); white-space: nowrap; pointer-events: none; box-shadow: 0 10px 30px rgba(0, 0, 0, .6); }
 .tip em { font-style: normal; color: var(--muted); }
 .tip span { display: flex; align-items: center; gap: 7px; }
 .tip strong { color: var(--text); font-weight: 600; min-width: 62px; }
@@ -25,3 +25,8 @@
 .cap { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .empty { padding: 48px 0; color: var(--muted); text-align: center; }
 @media (max-width: 899px) { .tip { left: 0 !important; right: auto !important; top: -8px; } }
+.reveal { animation: reveal 1.6s cubic-bezier(.3, .7, .2, 1) .2s both; } @keyframes reveal { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -2% -10% 0); } }
+.now { animation: beat 2s ease-out 1.6s infinite; } @keyframes beat { from { box-shadow: 0 0 0 2px #07130c, 0 0 0 2px rgba(140, 226, 179, .7); } to { box-shadow: 0 0 0 2px #07130c, 0 0 0 14px rgba(140, 226, 179, 0); } }
+.start { position: relative; display: grid; grid-template-columns: 52px 1fr; align-items: center; font-size: 12px; color: var(--muted); } .start svg { width: 100%; height: 100%; overflow: visible; } .start line { vector-effect: non-scaling-stroke; } .ahead { stroke: #1ee377; stroke-width: 2; stroke-dasharray: 6 9; animation: ahead 1.2s linear infinite; } @keyframes ahead { to { stroke-dashoffset: -15; } }
+.start > div { position: relative; height: 100%; } .start .tipa { position: absolute; right: -2px; top: 50%; width: 11px; height: 11px; border: solid #afebca; border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); } .start p { position: absolute; left: 0; right: 0; top: calc(50% + 18px); text-align: center; font-size: 14px; color: var(--soft); }
+.start .dot { left: 0; top: 50%; background: var(--c1); }

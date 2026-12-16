@@ -19,7 +19,8 @@ it("accepts only an English page that carries the headline", async () => {
   page(`<html lang="de"><title>${TITLE}</title>`); expect((await checkStory(URL_, TITLE)).note).toBe("not in English");
   page(`<html lang="en"><title>News</title><section class="release-body">${"Acme Robotics annuncia che le previsioni per anno sono state alzate outlook raises full year ".repeat(8)}</section>`); expect((await checkStory(URL_, TITLE)).note).toBe("not in English");
   page(`<html lang="en"><title>Ten stocks to watch</title>`); expect((await checkStory(URL_, TITLE)).ok).toBe(false);
-  page("blocked", 403); expect((await checkStory(URL_, TITLE)).ok).toBe(false);
+  page("blocked", 403); expect((await checkStory(URL_, TITLE)).ok).toBe(null); expect((await checkStory(URL_, "Some Other Company Wins Contract")).ok).toBe(false);
+  expect((await checkStory("https://example.com/news/acme-robotics-raises-full-year-outlook", TITLE)).ok).toBe(false);
 });
 it("knows Tesco is not Tractor Supply", () => {
   expect(namesCompany("Tesco PLC announces share buyback transaction", "Tractor Supply Company Common Stock", "TSCO")).toBe(false);

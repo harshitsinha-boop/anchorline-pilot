@@ -2,7 +2,7 @@ import { LIMITS, type Rules } from "../config/rules";
 export interface SizeInput { conviction: number; trust: number; suggestedWeightPct: number | null; equity: number; cash: number; limitPrice: number; rules: Rules }
 export interface Size { weightPct: number; qty: number; limitedByCash: boolean }
 
-/** weight = clamp(4% × (0.5 + conviction) × (0.5 + trust), 2%, cap), never above the model's own suggestion. */
+/** weight = clamp(5.5% × (0.5 + conviction) × (0.5 + trust), 2%, cap), never above the model's own suggestion. */
 export function targetWeight(i: Pick<SizeInput, "conviction" | "trust" | "suggestedWeightPct" | "rules">): number {
   const cap = Math.min(i.rules.max_entry_pct, i.rules.max_position_pct);
   const raw = LIMITS.baseWeightPct * (0.5 + i.conviction) * (0.5 + i.trust);

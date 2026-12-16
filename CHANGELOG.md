@@ -7,6 +7,14 @@
 - Emails have a new design with charts: results by day, the pilot against the S&P 500, the account against its limits, and rule changes as before and after.
 - News links: each story is credited to the site it links to, and the page must be one English story that carries the headline. Alpaca labelled everything Benzinga, and some links led to list pages or translations.
 - A story must name the US company behind its ticker. A Tesco story had arrived tagged TSCO, which in New York is Tractor Supply.
+- Larger positions (about 5.5 to 7.5% each, at most 8.5% at entry). The 10% cap and the 15% cash floor are unchanged.
+- Positions are held for up to two trading days and never over a weekend, which frees cash for new ideas and avoids weekend gaps. Up to 14 positions and 10 new ones a day. The conviction and trust floors are unchanged.
+- The search for ideas is paced to reach the trade target within the first three sessions and carries on after it.
+- The dashboard shows the next step with a countdown, the path from story to trade, the timetable, the latest stories, source trust, the S&P 500 and the result of each trade, with animated graphs and arrows. Shared links have a preview image.
+- A News page with every story read, its rating and what was done about it; moving news cards on the home page; and a floating market strip on every page, with a pause button.
+- The site, link preview and emails use market green and red in place of violet.
+- The check for demonstration rows asks the database once instead of once for each table, and a page read stops after 20 seconds, so a lost reply cannot hold a page.
+- GlobeNewswire refuses cloud servers, so its releases are taken from Alpaca and the headline is checked against the link's address.
 - Business Wire releases now come through Alpaca, because its own feed was shut down. Slow sources get 60 seconds instead of 25, since SEC filings took 23.
 - Fixed: family pages and single-trade pages failed with live data, because they asked Alpaca for the trading calendar in a way saved pages do not allow.
 - Fixed: the app accepted AgentMail's instant notifications but ignored their content, so emails waited for the five-minute check.

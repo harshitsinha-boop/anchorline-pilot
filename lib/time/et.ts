@@ -35,4 +35,6 @@ const day = (d: Date, tz: string) => f(tz, { weekday: "short", day: "numeric", m
 export const fmtEt = (d: Date) => `${day(d, TZ)}, ${clock(d, TZ)} ET`;
 export const fmtIst = (d: Date) => `${day(d, IST)}, ${clock(d, IST)} IST`;
 export const fmtBoth = (d: Date) => `${fmtIst(d)} (${clock(d, TZ)} ET)`;
+/** Indian time as people say it: 2:30 PM. */
+export const istClock = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: IST, hour: "numeric", minute: "2-digit" }).format(d).replace(/\s/, " ");
 export const fmtDay = (dateStr: string) => day(new Date(dateStr + "T12:00:00Z"), "UTC");

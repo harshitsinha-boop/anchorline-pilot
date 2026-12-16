@@ -41,7 +41,7 @@ describe("risk gate", () => {
     fails(4, { r: { blocked_tickers: ["NWRB"] } }); fails(4, { r: { allowed_tickers: ["ABC"] } }); fails(4, { r: { blocked_sectors: ["machinery"] } }); fails(4, { s: { sector: null }, r: { blocked_sectors: ["energy"] } });
   });
   it("5: never sizes past the cap, so 10.5% cannot happen", () => {
-    for (const conviction of [0.6, 0.8, 1]) for (const trust of [0.35, 0.7, 1]) { const g = run({ p: { conviction, suggestedWeightPct: 10.5 }, s: { trust } }); expect(g.weightPct).toBeLessThanOrEqual(8); }
+    for (const conviction of [0.6, 0.8, 1]) for (const trust of [0.35, 0.7, 1]) { const g = run({ p: { conviction, suggestedWeightPct: 10.5 }, s: { trust } }); expect(g.weightPct).toBeLessThanOrEqual(DEFAULT_RULES.max_entry_pct); }
     expect(run({ r: { max_position_pct: 5, max_entry_pct: 8 } }).weightPct).toBeLessThanOrEqual(5);
     fails(5, { s: { limitPrice: 9000, lastPrice: 9000 } }); // not one whole share fits
   });
@@ -51,7 +51,7 @@ describe("risk gate", () => {
     expect(g.approved).toBe(true);
     expect((19_000 - g.qty * g.limitPrice! * 1.01) / 1000).toBeGreaterThanOrEqual(15);
   });
-  it("7: limits open positions and new ones per day", () => { fails(7, { s: { openCount: 10 } }); fails(7, { s: { entriesToday: 8 } }); fails(7, { r: { max_open_positions: 3 } }); });
+  it("7: limits open positions and new ones per day", () => { fails(7, { s: { openCount: DEFAULT_RULES.max_open_positions } }); fails(7, { s: { entriesToday: DEFAULT_RULES.max_new_entries_per_day } }); fails(7, { r: { max_open_positions: 3 } }); });
   it("8: halts after the daily loss limit", () => { fails(8, { s: { equity: 96_900 } }); expect(run({ s: { equity: 97_200 } }).checks[7]!.passed).toBe(true); });
   it("9: holds the conviction and trust floors", () => { fails(9, { p: { conviction: 0.59 } }); fails(9, { s: { trust: 0.34 } }); });
   it("10: does not chase a gap", () => { fails(10, { s: { pctChange: 8.1 } }); fails(10, { s: { pctChange: null } }); });
@@ -70,8 +70,8 @@ describe("risk gate", () => {
 describe("sizing", () => {
   it("grows with conviction and trust, inside 2% and the cap", () => {
     const w = (conviction: number, trust: number, suggestedWeightPct: number | null = null) => targetWeight({ conviction, trust, suggestedWeightPct, rules: DEFAULT_RULES });
-    expect(w(0.9, 0.7)).toBeGreaterThan(w(0.6, 0.7)); expect(w(0.8, 0.8)).toBeGreaterThan(w(0.8, 0.4)); expect(w(0.8, 0.6, 3)).toBe(3); expect(w(1, 1)).toBeLessThanOrEqual(8); expect(w(0, 0)).toBe(2);
-    expect(w(0.8, 0.6)).toBeCloseTo(4 * 1.3 * 1.1);
+    expect(w(0.9, 0.7)).toBeGreaterThan(w(0.6, 0.7)); expect(w(0.8, 0.8)).toBeGreaterThan(w(0.8, 0.4)); expect(w(0.8, 0.6, 3)).toBe(3); expect(w(1, 1)).toBeLessThanOrEqual(DEFAULT_RULES.max_entry_pct); expect(w(0, 0)).toBe(2);
+    expect(w(0.8, 0.6)).toBeCloseTo(5.5 * 1.3 * 1.1);
   });
   it("buys whole shares and leaves the 1% buffer", () => {
     const s = sizePosition({ conviction: 0.8, trust: 0.6, suggestedWeightPct: null, equity: 100_000, cash: 18_000, limitPrice: 33.33, rules: DEFAULT_RULES });

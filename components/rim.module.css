@@ -5,3 +5,5 @@
 .video { height: 100%; opacity: 0; object-fit: fill; }
 .on { opacity: 1; }
 @media (max-width: 899px), (orientation: portrait) { .rim { width: 1180px; height: 506px; } .canvas { height: 268px; } }
+/* The film and the painted rim are used for their light only. This wash gives them the market's two colours. */
+.rim { isolation: isolate; background: #000; } .canvas, .video { filter: grayscale(1) contrast(1.15) brightness(1.25); } .rim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0fd56c 0 34%, #f3fff8 50%, #ff3427 66% 100%); mix-blend-mode: multiply; }

@@ -8,7 +8,7 @@ import { callTool, INJECTION_RULE, untrusted } from "./client";
 
 const decision = z.object({
   event_id: z.number().int(), ticker: z.string(), action: z.enum(["BUY", "SKIP"]),
-  thesis: z.string().min(10).max(900).describe("80 words or fewer, plain English. Why this event should move this stock within three sessions, or why you skip it"),
+  thesis: z.string().min(10).max(900).describe("80 words or fewer, plain English. Why this event should move this stock within the holding period, or why you skip it"),
   evidence_quote: z.string().max(400).describe("Copied word for word from the source text, 25 words or fewer"),
   what_would_prove_wrong: z.string().min(5).max(600).describe("The specific thing that would show the idea is wrong"),
   expected_move_pct: z.number().min(-50).max(50), horizon_days: z.number().int().min(1).max(10), conviction: z.number().min(0).max(1),
@@ -20,7 +20,7 @@ export type Decision = z.infer<typeof decision>;
 export interface DecideContext {
   rules: Rules; ruleVersion: number; equity: number; cash: number; open: Trade[]; trust: { name: string; trust: number }[]; lessons: string[]; macro: MacroRelease[]; watchlist: string[]; behindPace: boolean;
 }
-const SYSTEM = `You decide which news events justify buying a US stock in a paper-trading pilot for a family office. Positions last one to three trading days. A separate risk gate in code checks every BUY, so your job is judgement about the event.
+const SYSTEM = `You decide which news events justify buying a US stock in a paper-trading pilot for a family office. Positions are short: the rule book below says how long one may be held. A separate risk gate in code checks every BUY, so your job is judgement about the event.
 
 How to decide:
 - Long only. Bad news is a reason to avoid a stock, never to short it.
@@ -52,7 +52,7 @@ export function stubDecide(c: Candidate): Decision {
 }
 export async function decide(cands: Candidate[], ctx: DecideContext): Promise<{ decisions: Decision[]; model: string; promptHash: string; raw: unknown } | null> {
   const { rules: r } = ctx;
-  const prompt = `Rule book, version ${ctx.ruleVersion}: position cap ${r.max_position_pct}% (new positions up to ${r.max_entry_pct}%), cash floor ${r.min_cash_pct}%, holding period up to ${r.max_hold_days} trading days, stop between ${r.stop_pct.min}% and ${r.stop_pct.max}%, take-profit between ${r.take_profit_pct.min}% and ${r.take_profit_pct.max}%, biggest gap to chase ${r.max_gap_chase_pct}%.
+  const prompt = `Rule book, version ${ctx.ruleVersion}: position cap ${r.max_position_pct}% (new positions up to ${r.max_entry_pct}%), cash floor ${r.min_cash_pct}%, holding period up to ${r.max_hold_days} trading days${r.hold_over_weekend ? "" : " and never over a weekend or market holiday, so anything bought on the last session before one is sold that day"}, stop between ${r.stop_pct.min}% and ${r.stop_pct.max}%, take-profit between ${r.take_profit_pct.min}% and ${r.take_profit_pct.max}%, biggest gap to chase ${r.max_gap_chase_pct}%.
 ${r.policy_notes.length ? `Conditions set by the investment head, which you must follow:\n${r.policy_notes.map((n) => `- ${n}`).join("\n")}\n` : ""}
 Portfolio: $${ctx.equity.toFixed(0)} in total, $${ctx.cash.toFixed(0)} in cash. Open positions: ${ctx.open.length ? ctx.open.map((t) => `${t.ticker} (out by ${fmtEt(t.deadlineAt)})`).join(", ") : "none"}.
 Source trust learned so far (0 to 1): ${ctx.trust.map((t) => `${t.name} ${t.trust.toFixed(2)}`).join("; ")}.

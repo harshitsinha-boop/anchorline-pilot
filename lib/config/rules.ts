@@ -24,6 +24,7 @@ export const rulesSchema = z.object({
   max_entry_pct: pct(0.5, 100),
   min_cash_pct: pct(0, 95),
   max_hold_days: z.number().int().min(1).max(10),
+  hold_over_weekend: z.boolean(),
   max_open_positions: z.number().int().min(0).max(50),
   max_new_entries_per_day: z.number().int().min(0).max(50),
   stop_pct: range(0.5, 20),
@@ -48,7 +49,7 @@ export type Rules = z.infer<typeof rulesSchema>;
 export type RulePatch = Partial<Rules>;
 
 export const DEFAULT_RULES: Rules = {
-  max_position_pct: 10, max_entry_pct: 8, min_cash_pct: 15, max_hold_days: 3, max_open_positions: 10, max_new_entries_per_day: 8,
+  max_position_pct: 10, max_entry_pct: 8.5, min_cash_pct: 15, max_hold_days: 2, hold_over_weekend: false, max_open_positions: 14, max_new_entries_per_day: 10,
   stop_pct: { min: 2, max: 5 }, take_profit_pct: { min: 3, max: 10 }, daily_loss_halt_pct: 3, min_conviction: 0.6, min_source_trust: 0.35,
   max_gap_chase_pct: 8, min_price_usd: 5, min_dollar_volume_usd: 20_000_000,
   blocked_tickers: [], allowed_tickers: [], blocked_sectors: [],
@@ -58,7 +59,7 @@ export const DEFAULT_RULES: Rules = {
 
 export const RULE_LABELS: Record<keyof Rules, string> = {
   max_position_pct: "Largest position (% of portfolio)", max_entry_pct: "Largest new position (% of portfolio)", min_cash_pct: "Cash floor (% of portfolio)",
-  max_hold_days: "Longest holding period (trading days)", max_open_positions: "Open positions at once", max_new_entries_per_day: "New positions per day",
+  max_hold_days: "Longest holding period (trading days)", hold_over_weekend: "Hold over a weekend or market holiday", max_open_positions: "Open positions at once", max_new_entries_per_day: "New positions per day",
   stop_pct: "Stop-loss range (%)", take_profit_pct: "Take-profit range (%)", daily_loss_halt_pct: "Daily loss that halts new buying (%)",
   min_conviction: "Lowest conviction", min_source_trust: "Lowest source trust", max_gap_chase_pct: "Biggest price gap we will chase (%)",
   min_price_usd: "Lowest share price ($)", min_dollar_volume_usd: "Lowest daily dollar volume ($)", blocked_tickers: "Blocked tickers",
@@ -78,10 +79,12 @@ export const SCHEDULE = {
 
 export const LIMITS = {
   newsMaxAgeHoursPreopen: 18, newsMaxAgeHoursIntraday: 2, excerptMaxChars: 4000, triageBatch: 40, triageMaxPerTick: 120,
-  shortlist: 12, shortlistWide: 18, shortlistIntraday: 4, shortlistIntradayWide: 6, decideChunk: 4,
-  limitSlippagePct: 0.2, entryTimeoutMin: 10, cashBufferPct: 1, baseWeightPct: 4, minWeightPct: 2,
+  shortlist: 16, shortlistWide: 24, shortlistIntraday: 4, shortlistIntradayWide: 8, decideChunk: 4,
+  limitSlippagePct: 0.2, entryTimeoutMin: 10, cashBufferPct: 1, baseWeightPct: 5.5, minWeightPct: 2,
   /** A holding is trimmed once it passes this share of the position cap, back to trimTarget of it. */
   trimTrigger: 0.95, trimTarget: 0.85, macroBlackoutMin: 10, replyMaxPerDay: 25, confirmTtlHours: 72,
+  /** The search for ideas is paced to reach the trade target within this many sessions, and carries on after it. */
+  paceSessions: 3,
 } as const;
 
 /** Changes past these lines need a one-time code before they apply. */

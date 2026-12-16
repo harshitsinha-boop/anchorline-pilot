@@ -1,16 +1,19 @@
 import { PortfolioChart } from "@/components/charts";
+import { getPulse } from "@/lib/view/pulse";
+import { Flow, Market, NextUp, Results, Stories, Timeline } from "@/components/Pulse";
 import { Shell } from "@/components/Shell";
 import { TradesTable } from "@/components/TradesTable";
 import { Card, Empty, pct, s, Tag, Tile, To, tone, usd } from "@/components/ui";
 import { fmtBoth, fmtDay } from "@/lib/time/et";
-import { getAuditView, getCosts, getIdeas, getInbox, getOverview, getRulesPage, getSources, getTrades } from "@/lib/view/data";
+import { getAuditView, getChrome, getCosts, getIdeas, getInbox, getOverview, getRulesPage, getSources, getTrades } from "@/lib/view/data";
 export const revalidate = 30;
 export const metadata = { title: "Karthik's view" };
 export default async function Page() {
-  const [o, a, costs, trades, rules, mail, ideas, src] = await Promise.all([getOverview(), getAuditView(), getCosts(), getTrades(), getRulesPage(), getInbox(), getIdeas(), getSources()]);
+  const [o, a, costs, trades, rules, mail, ideas, src, p, c] = await Promise.all([getOverview(), getAuditView(), getCosts(), getTrades(), getRulesPage(), getInbox(), getIdeas(), getSources(), getPulse(), getChrome()]);
   const live = o?.live ? o : null;
   return (
     <Shell active="/karthik" title="Karthik's view" lead="Everything the system holds, has done, has cost and has learned.">
+      <NextUp p={p} />
       <div className={s.tiles}>
         <Tile label="Portfolio" value={live ? usd(live.equity) : "No data yet"} note={live ? <span className={tone(live.returnPct)}>{pct(live.returnPct)} since the start</span> : undefined} />
         <Tile label="S&P 500, same days" value={live ? pct(live.spyPct) : "No data yet"} note="SPY, the index fund" />
@@ -18,14 +21,17 @@ export default async function Page() {
         <Tile label="Win rate" value={live?.winRate != null ? `${live.winRate.toFixed(0)}%` : "No data yet"} note={live ? `${live.wins} of ${live.completed}` : undefined} />
         <Tile label="Largest fall from a peak" value={live ? pct(live.maxDrawdownPct) : "No data yet"} />
       </div>
-      <Card><PortfolioChart points={live?.points ?? []} table /></Card>
+      <Card><PortfolioChart points={live?.points ?? []} days={c?.pilot.days} table /></Card>
+      <Flow p={p} />
+      <Results rows={trades ?? []} />
+      <div className={s.cols}><Timeline p={p} /><div className={s.stack}><Stories p={p} /><Market p={p} /></div></div>
       <Card title="Is it keeping to the rules?" lead={a ? `Worked out from Alpaca's own account, orders and positions at ${fmtBoth(new Date(a.at))}, not from this system's notes.` : undefined}>
         {a ? <div className={s.stack}>
           <div className={s.scroll}><table className={`${s.table} ${s.cards}`}><thead><tr><th>Rule</th><th>Now</th><th>Limit</th><th>State</th></tr></thead><tbody>{a.checks.map((c) => <tr key={c.key}><td className={s.full}>{c.label}</td><td data-l="Now">{c.value}</td><td data-l="Limit">{c.limit}</td><td>{c.pending ? <Tag tone="warn">Being corrected</Tag> : c.ok ? <Tag tone="good">✓ Held</Tag> : <Tag tone="bad">✕ Broken</Tag>}</td></tr>)}</tbody></table></div>
           <p>{a.breaches.length === 0 ? <span className="up">No breach has ever been recorded.</span> : <span className="down">{a.breaches.length} recorded: {a.breaches.map((b) => b.detail).join("; ")}</span>}</p>
         </div> : <Empty />}
       </Card>
-      <Card title="Positions at the broker" lead="Day three is the last day a stock may be held.">
+      <Card title="Positions at the broker" lead="Each one has a fixed last moment by which it must be sold.">
         {a?.positions.length ? <div className={s.scroll}><table className={`${s.table} ${s.cards}`}><thead><tr><th>Stock</th><th className={s.num}>Shares</th><th className={s.num}>Share of portfolio</th><th className={s.num}>Gain or loss</th><th>Day held</th><th>Must be sold by</th></tr></thead><tbody>{a.positions.map((p) => <tr key={p.symbol}><td className={s.full}>{p.tradeId ? <To href={`/trades/${p.tradeId}`}>{p.symbol}</To> : p.symbol}</td><td data-l="Shares" className={s.num}>{p.qty}</td><td data-l="Share of portfolio" className={s.num}>{p.weightPct.toFixed(2)}%</td><td data-l="Gain or loss" className={`${s.num} ${tone(p.unrealized)}`}>{usd(p.unrealized)}</td><td data-l="Day held">{p.day === null ? "unknown" : `${p.day} of ${rules?.current.rules.max_hold_days ?? 3}`}</td><td data-l="Must be sold by">{p.deadline ? fmtBoth(new Date(p.deadline)) : "unknown"}</td></tr>)}</tbody></table></div> : <Empty>{a ? "Everything is in cash." : "No data yet."}</Empty>}
       </Card>
       <Card title="Trades"><TradesTable rows={trades ?? []} /></Card>

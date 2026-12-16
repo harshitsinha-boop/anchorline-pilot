@@ -5,7 +5,7 @@ Record at 1440 by 900 on the live site. If the pilot has no trades yet, record t
 | Time | Show | Say |
 |---|---|---|
 | 0:00 | Landing page | "Anchorline looks after money for 14 families. Mr Anand wants to buy whatever is hottest. This is the other way: a system that reads the news, trades by rules, and can explain itself." |
-| 0:20 | The panel: value, completed trades, the three lines | "It runs a $100,000 paper account on its own. Violet is the portfolio, blue is the S&P 500, orange is what Mr Anand's idea would have done." |
+| 0:20 | The panel: value, completed trades, the three lines | "It runs a $100,000 paper account on its own. Green is the portfolio, white is the S&P 500, the dashed red line is what Mr Anand's idea would have done." |
 | 0:40 | Trades, then open one | "Every trade has a card. Here is the story, the link, and the text as it was when the system read it." |
 | 1:00 | Press "Check the fingerprint" | "My own browser confirms the saved text has not been altered." |
 | 1:10 | The twelve checks | "Gemini suggested this trade. Code decided whether it was allowed. One failed check and there is no order." |

@@ -22,6 +22,7 @@ import { executePlanned } from "./execute";
 import { ingest, triageNew } from "./ingest";
 import { learnFromTrades, scoreShadows } from "./learn";
 import { exitsDue, monitor } from "./monitor";
+import { saveMarketChart, saveTape } from "./market";
 import { plan } from "./plan";
 import { liveTrades } from "./portfolio";
 import { recheckLinks, unknownPositions, verifyTrades } from "./reconcile";
@@ -56,11 +57,13 @@ export const JOBS: Job[] = [
   { name: "owner_summary", label: "Write Mr Anand's three lines", when: "After learning", due: async (c) => (c.session && c.pilotDay && (await c.done("learn")) ? c.date : null), run: async () => (await import("./owner")).writeOwnerSummary() },
   { name: "final_report", label: "Send the final report", when: "One hour after the last close (5:00 PM ET)", due: async (c) => (c.date >= env().PILOT_END && (await getBaseline()) && (c.date > env().PILOT_END || (c.session !== null && c.t >= addMin(c.session.close, SCHEDULE.finalAfterClose))) && ((await c.done("learn", env().PILOT_END)) || c.date > env().PILOT_END || (c.session !== null && c.t >= addMin(c.session.close, 90))) ? "once" : null), run: () => sendFinal() },
   { name: "audit", label: "Check the rules against the broker", when: "Every check in market hours, hourly otherwise", due: async (c) => (c.inPilot && (await getBaseline()) ? (c.session && between(c.t, c.session.open, addMin(c.session.close, 20)) ? c.minute : c.t.toISOString().slice(0, 13)) : null), run: async () => { const v = await verifyTrades(); const a = await runAudit(); await kvSet("reconciled_at", now().toISOString()); return `${a.checks.filter((x) => x.ok).length} of ${a.checks.length} rules hold, ${a.breaches.length} breaches ever; ${v.checked} trades compared`; } },
+  { name: "market", label: "Save the market graph", when: "Each morning and after the close", due: (c) => (c.session && c.t >= addMin(c.session.close, SCHEDULE.reconcileAfterClose) ? `${c.date}-close` : c.date), run: () => saveMarketChart() },
+  { name: "tape", label: "Refresh the market strip", when: "Every check on trading days", due: (c) => (c.session ? c.minute : null), run: () => saveTape() },
   { name: "costs", label: "Add up the running cost", when: "Every check", due: (c) => c.minute, run: async (c) => { await rollCosts(); if (c.t < etToUtc(c.date, "01:00")) await rollCosts(addDays(c.date, -1)); return "updated"; } },
   { name: "heartbeat", label: "Signal that the system is alive", when: "Every check", due: (c) => c.minute, run: async () => { const u = env().HEALTHCHECKS_PING_URL; if (u) await fetch(u, { signal: AbortSignal.timeout(5000) }).catch(() => null); await prune(); return "alive"; } },
 ];
 /** Per-check rows pile up fast; three days are plenty for /status. */
-async function prune(): Promise<void> { await (await getDb()).delete(jobRuns).where(and(inArray(jobRuns.jobName, ["inbox", "ingest", "triage", "monitor", "audit", "costs", "heartbeat"]), eq(jobRuns.status, "ok"), lt(jobRuns.startedAt, addMin(now(), -3 * 1440)))); }
+async function prune(): Promise<void> { await (await getDb()).delete(jobRuns).where(and(inArray(jobRuns.jobName, ["inbox", "ingest", "triage", "monitor", "audit", "tape", "costs", "heartbeat"]), eq(jobRuns.status, "ok"), lt(jobRuns.startedAt, addMin(now(), -3 * 1440)))); }
 
 const RETRY = { quick: 3, thenEveryMin: 10 } as const;
 /** Unique (job, key) makes a repeated tick harmless. Failures retry three times at once, then every ten minutes while the job is due; a crashed run is picked up after five minutes. */

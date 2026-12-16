@@ -22,7 +22,7 @@ Tested from a laptop on 16 December 2026 with the real keys. A cloud server may 
 | Source | Result |
 |---|---|
 | PR Newswire | Works |
-| GlobeNewswire | Works |
+| GlobeNewswire | Works from a laptop. It refuses cloud servers (403), so in production its releases arrive through Alpaca News |
 | Business Wire | The public feed has been switched off |
 | FDA | Works |
 | SEC EDGAR 8-K | Works |
@@ -40,7 +40,7 @@ Each score is the mean of a Beta distribution. In plain words, it is wins divide
 - **A story that was not traded** is also scored after the close: did the stock go the way the story suggested? This counts a quarter as much, and all such stories together count for at most twenty results.
 - The score also leans on how that source has done **for that kind of event**.
 
-Trust changes two things. It sets the size of a trade, `4% × (0.5 + conviction) × (0.5 + trust)`, limited by the rules. Below **0.35** the risk gate stops the trade.
+Trust changes two things. It sets the size of a trade, `5.5% × (0.5 + conviction) × (0.5 + trust)`, limited by the rules. Below **0.35** the risk gate stops the trade.
 
 With this few trades, scores move slowly. That is deliberate: one lucky trade should not make a source look good.
 

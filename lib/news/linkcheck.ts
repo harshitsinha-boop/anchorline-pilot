@@ -27,6 +27,8 @@ export async function checkLink(url: string): Promise<LinkResult> {
   return { status: null, ok: null };
 }
 
+/** The big press-release sites are free to read but refuse cloud servers. Their addresses spell out the headline, so that is compared instead. */
+const OPEN_WIRE = /(^|\.)(globenewswire|prnewswire|businesswire)\.com$/i;
 /** A story has its own address: a long headline slug or an article number. "/industry/health" is a list that changes daily. */
 export function isStoryAddress(url: string): boolean {
   try { return new URL(url).pathname.split("/").some((p) => (p.match(/[-_]/g)?.length ?? 0) >= 3 || /\d{5,}/.test(p)); } catch { return false; }
@@ -42,6 +44,7 @@ export async function checkStory(url: string, title: string): Promise<LinkResult
   if (PAYWALLED.test(new URL(url).hostname)) return { status: null, ok: false, note: "known paywall" };
   try {
     const r = await fetch(url, { redirect: "follow", cache: "no-store", signal: AbortSignal.timeout(9000), headers: { "user-agent": uaFor(url) } });
+    if ((r.status === 403 || r.status === 429) && OPEN_WIRE.test(new URL(url).hostname) && !/\/(?!en\/)[a-z]{2}\//.test(new URL(url).pathname) && coverage(title, new URL(url).pathname.replace(/[-/]/g, " ")) >= 0.5) { await r.body?.cancel(); return { status: r.status, ok: null, note: "site blocks automated checks" }; }
     if (!r.ok) { await r.body?.cancel(); return { status: r.status, ok: false, note: `could not be confirmed, answered ${r.status}` }; }
     if (/\/(login|signin|subscribe)\b/i.test(r.url)) { await r.body?.cancel(); return { status: r.status, ok: false, note: "redirects to a login" }; }
     if (forwarder && (!r.url || new URL(r.url).hostname.endsWith("finnhub.io") || !isStoryAddress(r.url) || PAYWALLED.test(new URL(r.url).hostname))) { await r.body?.cancel(); return { status: r.status, ok: false, note: "does not lead to one open story" }; }

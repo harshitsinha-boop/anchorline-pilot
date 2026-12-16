@@ -13,7 +13,7 @@ import { inBlackout, macroFor } from "../news/macro";
 import { getRules, type CurrentRules } from "../rules";
 import { now } from "../time/clock";
 import { etDate, etToUtc } from "../time/et";
-import { inWindow, sessionsLeft, type Session } from "../time/sessions";
+import { inWindow, sessionsLeft, sessionsStarted, type Session } from "../time/sessions";
 import { avgDollarVolumes } from "./ingest";
 
 export interface Portfolio { account: Account; positions: Position[]; live: Trade[]; today: Trade[]; reservedCash: number; rules: CurrentRules; sessions: Session[]; marketOpen: boolean }
@@ -63,8 +63,8 @@ export async function getPace(): Promise<Pace> {
   const [{ rules }, all] = await Promise.all([getRules(), getSessions()]);
   const win = inWindow(all, e.PILOT_START, e.PILOT_END);
   const left = sessionsLeft(win, now(), e.PILOT_END);
-  const elapsed = win.length ? (win.length - left) / win.length : 0;
-  return { completed, open, target: rules.target_trades, sessionsLeft: left, sessionsTotal: win.length, requiredPerSession: left ? Math.max(0, rules.target_trades - completed) / left : 0, started: left < win.length, behind: completed + open < rules.target_trades * Math.max(elapsed, 0.2) };
+  const due = Math.min(1, Math.max(1, sessionsStarted(win, now())) / Math.min(LIMITS.paceSessions, win.length || 1));
+  return { completed, open, target: rules.target_trades, sessionsLeft: left, sessionsTotal: win.length, requiredPerSession: left ? Math.max(0, rules.target_trades - completed) / left : 0, started: left < win.length, behind: completed + open < rules.target_trades * due };
 }
 export async function lastLessons(n = 10): Promise<string[]> {
   const rows = await (await getDb()).select({ l: trades.lesson }).from(trades).where(isNotNull(trades.lesson)).orderBy(desc(trades.learnedAt)).limit(n);

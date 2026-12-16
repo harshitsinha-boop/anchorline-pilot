@@ -20,6 +20,11 @@ describe("trading days", () => {
     expect(iso(computeDeadline("2026-12-23", ss, 2, "2027-01-29"))).toBe(iso(etToUtc("2026-12-24", "12:50")));
     expect(iso(computeDeadline("2026-12-23", ss, 3, "2027-01-29"))).toBe(iso(etToUtc("2026-12-28", "15:50")));
   });
+  it("sells before a weekend when told to", () => {
+    expect(iso(computeDeadline("2026-12-17", ss, 2, "2026-12-31", 10, false))).toBe(iso(etToUtc("2026-12-18", "15:50")));
+    expect(iso(computeDeadline("2026-12-18", ss, 2, "2026-12-31", 10, false))).toBe(iso(etToUtc("2026-12-18", "15:50")));
+    expect(iso(computeDeadline("2026-12-21", ss, 2, "2026-12-31", 10, false))).toBe(iso(etToUtc("2026-12-22", "15:50")));
+  });
   it("never goes past the end of the pilot", () => { expect(iso(computeDeadline("2026-12-17", ss, 3, "2026-12-18"))).toBe(iso(etToUtc("2026-12-18", "15:50"))); expect(computeDeadline("2026-12-19", ss, 3, "2026-12-31")).toBeNull(); });
   it("numbers holding days from one", () => { expect(holdingDay("2026-12-11", "2026-12-11", ss)).toBe(1); expect(holdingDay("2026-12-11", "2026-12-15", ss)).toBe(3); });
   it("finds neighbours and what is left", () => { expect(prevSession(ss, "2026-12-14")?.date).toBe("2026-12-11"); expect(nextSession(ss, "2026-12-24")?.date).toBe("2026-12-28"); expect(sessionsLeft(inWindow(ss, "2026-12-14", "2026-12-18"), etToUtc("2026-12-16", "16:01"), "2026-12-18")).toBe(2); });

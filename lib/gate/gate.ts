@@ -76,7 +76,7 @@ export function evaluateGate(p: GateProposal, e: GateEvent | null, s: GateState,
   add(8, "Daily loss halt", day > -r.daily_loss_halt_pct, pct(day), `above -${r.daily_loss_halt_pct}% on the day`);
   add(9, "Conviction and source trust", p.conviction >= r.min_conviction && s.trust >= r.min_source_trust, `conviction ${p.conviction.toFixed(2)}, trust ${s.trust.toFixed(2)}`, `at least ${r.min_conviction} and ${r.min_source_trust}`);
   add(10, "Not chasing a gap", s.pctChange !== null && s.pctChange <= r.max_gap_chase_pct, pct(s.pctChange), `at most ${r.max_gap_chase_pct}% above the previous close`);
-  const deadline = computeDeadline(s.today, s.sessions, r.max_hold_days, s.pilotEnd, SCHEDULE.exitsDoneBeforeClose);
+  const deadline = computeDeadline(s.today, s.sessions, r.max_hold_days, s.pilotEnd, SCHEDULE.exitsDoneBeforeClose, r.hold_over_weekend);
   const refTime = s.phase === "plan" && session ? addMin(session.open, SCHEDULE.noEntryFirstMin) : s.now;
   const intradayOnly = s.today === lastSession(s);
   const stopsOk = !!p.stopPct && !!p.takeProfitPct && p.stopPct >= r.stop_pct.min - 1e-9 && p.stopPct <= r.stop_pct.max + 1e-9 && p.takeProfitPct >= r.take_profit_pct.min - 1e-9 && p.takeProfitPct <= r.take_profit_pct.max + 1e-9;

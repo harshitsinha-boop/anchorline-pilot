@@ -5,7 +5,7 @@
 Anchorline runs a $100,000 **paper** portfolio of US stocks on its own.
 It reads filings and news, and Gemini proposes trades with a written reason.
 Twelve checks in code decide whether a trade is allowed.
-Everything is sold within three trading days, and each result changes how far the source is trusted.
+Everything is sold within two trading days, and never held over a weekend (the brief allows three trading days), and each result changes how far the source is trusted.
 Karthik gets a report every evening and can change the rules by email.
 
 A learning exercise with no real money. Nothing here is investment advice.

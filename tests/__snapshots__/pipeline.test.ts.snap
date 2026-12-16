@@ -44,7 +44,7 @@ exports[`the report > keeps its shape 1`] = `
   "caption": "Change since the pilot started."
  },
  {
-  "h": "Planned for today's open (8)"
+  "h": "Planned for today's open (9)"
  },
  {
   "p": [
@@ -55,7 +55,7 @@ exports[`the report > keeps its shape 1`] = `
   "cards": [
    {
     "tag": "LMNX",
-    "right": "about 5.8% of the portfolio",
+    "right": "about 7.9% of the portfolio",
     "lines": [
      [
       "This is an earnings beat with specific figures, and the stock has moved only 2.5% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
@@ -68,7 +68,7 @@ exports[`the report > keeps its shape 1`] = `
    },
    {
     "tag": "QCLD",
-    "right": "about 5.7% of the portfolio",
+    "right": "about 7.8% of the portfolio",
     "lines": [
      [
       "This is a raised outlook with specific figures, and the stock has moved only 1.8% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
@@ -81,7 +81,7 @@ exports[`the report > keeps its shape 1`] = `
    },
    {
     "tag": "TRSS",
-    "right": "about 5.4% of the portfolio",
+    "right": "about 7.5% of the portfolio",
     "lines": [
      [
       "This is a drug or device approval with specific figures, and the stock has moved only 2.0% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
@@ -94,7 +94,7 @@ exports[`the report > keeps its shape 1`] = `
    },
    {
     "tag": "NWRB",
-    "right": "about 5.7% of the portfolio",
+    "right": "about 7.8% of the portfolio",
     "lines": [
      [
       "This is an earnings beat with specific figures, and the stock has moved only 0.6% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
@@ -107,7 +107,7 @@ exports[`the report > keeps its shape 1`] = `
    },
    {
     "tag": "HLXB",
-    "right": "about 5.4% of the portfolio",
+    "right": "about 7.4% of the portfolio",
     "lines": [
      [
       "This is a contract win with specific figures, and the stock has moved only 2.5% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
@@ -120,7 +120,7 @@ exports[`the report > keeps its shape 1`] = `
    },
    {
     "tag": "PLMT",
-    "right": "about 5.4% of the portfolio",
+    "right": "about 7.4% of the portfolio",
     "lines": [
      [
       "This is insider buying with specific figures, and the stock has moved only 0.9% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
@@ -133,7 +133,7 @@ exports[`the report > keeps its shape 1`] = `
    },
    {
     "tag": "ORBL",
-    "right": "about 5.5% of the portfolio",
+    "right": "about 7.5% of the portfolio",
     "lines": [
      [
       "This is a share buyback with specific figures, and the stock has moved only 2.5% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
@@ -146,7 +146,7 @@ exports[`the report > keeps its shape 1`] = `
    },
    {
     "tag": "VRDN",
-    "right": "about 4.7% of the portfolio",
+    "right": "about 6.4% of the portfolio",
     "lines": [
      [
       "This is an analyst upgrade with specific figures, and the stock has moved only 1.2% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
@@ -156,26 +156,20 @@ exports[`the report > keeps its shape 1`] = `
       }
      ]
     ]
+   },
+   {
+    "tag": "CMPS",
+    "right": "about 6.4% of the portfolio",
+    "lines": [
+     [
+      "This is a product announcement with specific figures, and the stock has moved only 2.4% since the last close. News of this size usually takes more than one session to be fully reflected in the price. ",
+      {
+       "text": "Finnhub company news",
+       "href": "https://example.com/mock-news/finnhub-CMPS-2026-12-14T12%3A13"
+      }
+     ]
+    ]
    }
-  ]
- },
- {
-  "h": "Ideas we did not trade"
- },
- {
-  "list": [
-   [
-    {
-     "text": "CMPS",
-     "bold": true
-    },
-    ": ",
-    {
-     "text": "Compass Freight says new platform signed its first three large customers",
-     "href": "https://example.com/mock-news/finnhub-CMPS-2026-12-14T12%3A13"
-    },
-    ". Risk gate: number of positions was 8 open, 8 new today, needs under 10 open and 8 new a day"
-   ]
   ]
  },
  {
@@ -193,8 +187,8 @@ exports[`the report > keeps its shape 1`] = `
    {
     "label": "Open positions",
     "value": 0,
-    "limit": 10,
-    "text": "0 of 10 allowed",
+    "limit": 14,
+    "text": "0 of 14 allowed",
     "kind": "cap"
    },
    {
@@ -209,7 +203,7 @@ exports[`the report > keeps its shape 1`] = `
  },
  {
   "p": [
-   "Rules version 1. No stock above 10% (new positions up to 8%), at least 15% in cash, sold within 3 trading days, at most 10 positions."
+   "Rules version 1. No stock above 10% (new positions up to 8.5%), at least 15% in cash, sold within 2 trading days and before any weekend, at most 14 positions."
   ]
  },
  {

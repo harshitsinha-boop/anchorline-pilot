@@ -47,14 +47,11 @@ export function rowsOf<T>(res: unknown): T[] {
   return (Array.isArray(res) ? res : ((res as { rows?: T[] }).rows ?? [])) as T[];
 }
 
+/** One question for all tables: asking each in turn cost twenty round trips before any page could start. */
 export async function countDemoRows(): Promise<number> {
-  const db = await getDb();
-  let n = 0;
-  for (const t of Object.values(schema.ALL_TABLES)) {
-    const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(t).where(eq(t.isDemo, true));
-    n += r?.n ?? 0;
-  }
-  return n;
+  const parts = Object.values(schema.ALL_TABLES).map((t) => sql`(select count(*) from ${t} where ${t.isDemo})`);
+  const [r] = rowsOf<{ n: number }>(await (await getDb()).execute(sql`select (${sql.join(parts, sql` + `)})::int as n`));
+  return r?.n ?? 0;
 }
 export async function wipeDemoRows(): Promise<void> {
   const db = await getDb();

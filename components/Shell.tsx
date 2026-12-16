@@ -5,7 +5,7 @@ import { getChrome } from "@/lib/view/data";
 import { Ago } from "./Live";
 import { Nav } from "./Nav";
 import { Card, s } from "./ui";
-const SUB = [["/trades", "Trades"], ["/ideas", "Ideas skipped"], ["/rules", "Rules"], ["/inbox", "Inbox"], ["/sources", "Sources"], ["/status", "Status"], ["/karthik", "Karthik"], ["/family/family-01", "Family"], ["/owner", "Owner"], ["/verify", "Verify"]] as const;
+const SUB = [["/trades", "Trades"], ["/news", "News"], ["/ideas", "Ideas skipped"], ["/rules", "Rules"], ["/inbox", "Inbox"], ["/sources", "Sources"], ["/status", "Status"], ["/karthik", "Karthik"], ["/family/family-01", "Family"], ["/owner", "Owner"], ["/verify", "Verify"]] as const;
 export const Foot = () => <footer className={s.foot}><p>Paper trading with no real money. A learning exercise; nothing here is investment advice.</p><p>Prices and fills: Alpaca{isMock() ? " (simulated here)" : ""}. News belongs to its publishers and is quoted in short excerpts.{env().GITHUB_REPO_URL && <> <a className="link" href={env().GITHUB_REPO_URL}>Source code</a></>}</p></footer>;
 /** Shown instead of any figures if demo rows are found while the system is live. */
 export async function DemoBlock() { const blocked = await demoRowsInProduction().catch(() => 0); return blocked ? <Card className={s.alert} title="Figures are hidden"><p>The database still holds {blocked} demonstration rows, so nothing is shown. The owner needs to run npm run reset-demo.</p></Card> : null; }

@@ -13,7 +13,7 @@ const item = z.object({
 export const triageSchema = z.object({ items: z.array(item) });
 export type TriageItem = z.infer<typeof item>;
 
-const SYSTEM = `You sort incoming company news for a US stock trading pilot that holds for one to three trading days, long only.
+const SYSTEM = `You sort incoming company news for a US stock trading pilot that holds for one to two trading days, long only.
 Score each item on its own. Judge the facts reported, not the tone of the headline. Press releases are promotional, so discount adjectives and look for numbers.
 Law-firm solicitations, conference appearances, awards and market round-ups are "other" with low materiality.
 A company being bought is "acquisition_target"; the buyer is "acquirer". Selling new shares is "offering_dilution" and is normally bearish.

@@ -61,6 +61,8 @@ async function main(): Promise<number> {
   console.log(`${ticks} checks in ${((performance.now() - t0) / 1000).toFixed(0)}s`);
   console.log(`Trades: ${closed.length} completed, ${tr.filter((t) => t.status === "open").length} open, ${tr.filter((t) => t.status === "cancelled").length} never filled`);
   for (const t of closed) console.log(`  ${t.id.padEnd(24)} ${t.source.padEnd(14)} ${weight(t).toFixed(1).padStart(4)}%  ${(t.returnPct ?? 0).toFixed(2).padStart(6)}%  ${(t.exitReason ?? "").padEnd(12)} rules v${t.ruleVersionAtEntry}  ${t.verificationStatus}`);
+  const third = days[2]; if (third) console.log(`Completed by the close on ${third}: ${closed.filter((t) => t.exitAt && etDate(t.exitAt) <= third).length}`);
+  console.log(`Entry size: average ${(closed.reduce((a, t) => a + weight(t), 0) / Math.max(1, closed.length)).toFixed(1)}%, lowest cash ${Math.min(...snap.map((x) => (x.cash / x.equity) * 100)).toFixed(0)}%`);
   console.log(`Portfolio: $${snap.at(-1)?.equity.toFixed(0)}, Anand mode $${snap.at(-1)?.anandEquity?.toFixed(0)}`);
   console.log(`Source trust: ${src.filter((s) => Math.abs(s.trust - prior(s)) > 0.001).map((s) => `${s.key} ${prior(s).toFixed(2)} to ${s.trust.toFixed(2)}`).join(", ")}`);
   console.log("Emails received:");

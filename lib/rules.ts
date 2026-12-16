@@ -18,7 +18,8 @@ export async function getRules(at: Date = now()): Promise<CurrentRules> {
     await (await getDb()).insert(rulesVersions).values({ version: 1, effectiveAt: now(), rules: DEFAULT_RULES, patch: {}, diff: [], source: "default", confirmed: true, note: "Starting rules from the brief" }).onConflictDoNothing();
     rows = await listRuleVersions();
   }
-  let rules: Rules = DEFAULT_RULES, version = 1, effectiveAt = rows[0]!.effectiveAt;
+  // Version 1 is read as it was saved, so a later change to the defaults never rewrites what was in force. Rules added since keep their old behaviour.
+  let rules: Rules = { ...DEFAULT_RULES, hold_over_weekend: true, ...(rows[0]!.rules as Partial<Rules>) }, version = 1, effectiveAt = rows[0]!.effectiveAt;
   for (const r of rows) if (r.confirmed && (r.effectiveAt <= at || r.version === 1)) { rules = { ...rules, ...r.patch }; version = r.version; effectiveAt = r.effectiveAt; }
   return { version, effectiveAt, rules: rulesSchema.parse(rules) };
 }

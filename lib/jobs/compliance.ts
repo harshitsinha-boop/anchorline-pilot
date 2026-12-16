@@ -26,7 +26,7 @@ export async function enforceCompliance(dryRun = false): Promise<Action[]> {
   const gone = new Set<string>();
 
   for (const t of open) {
-    const d = computeDeadline(etDate(t.entryAt ?? t.createdAt), sessions, r.max_hold_days, env().PILOT_END, SCHEDULE.exitsDoneBeforeClose);
+    const d = computeDeadline(etDate(t.entryAt ?? t.createdAt), sessions, r.max_hold_days, env().PILOT_END, SCHEDULE.exitsDoneBeforeClose, r.hold_over_weekend);
     if (d && +d !== +t.deadlineAt) { await (await getDb()).update(trades).set({ deadlineAt: d }).where(eq(trades.id, t.id)); out.push({ ticker: t.ticker, tradeId: t.id, kind: "deadline", note: `must now be sold by ${fmtEt(d)}`, done: true }); t.deadlineAt = d; }
     const sec = sectorBlocked(t.sector, r.blocked_sectors);
     const why = r.blocked_tickers.includes(t.ticker) ? `${t.ticker} is now blocked` : r.allowed_tickers.length && !r.allowed_tickers.includes(t.ticker) ? `${t.ticker} is no longer on the allowed list` : sec ? `its sector (${t.sector ?? "unknown"}) is now blocked` : null;

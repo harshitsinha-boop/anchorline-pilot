@@ -37,7 +37,7 @@ export const getChrome = loader(async () => {
   const over = date > e.PILOT_END || (date === e.PILOT_END && win.at(-1) !== undefined && t >= win.at(-1)!.close);
   return {
     now: t.toISOString(), today: date, frozen: isMock(), marketOpen: sessions.some((s) => t >= s.open && t < s.close), account: audit?.account ?? null, reconciledAt: audit?.at ?? reconciled ?? null,
-    ruleVersion: rules.version, paused: rules.rules.trading_paused, pilot: { state: begun === 0 ? ("before" as const) : over ? ("over" as const) : ("running" as const), day: begun, total: win.length, days: win.map((s) => s.date) },
+    ruleVersion: rules.version, cashFloor: rules.rules.min_cash_pct, paused: rules.rules.trading_paused, pilot: { state: begun === 0 ? ("before" as const) : over ? ("over" as const) : ("running" as const), day: begun, total: win.length, days: win.map((s) => s.date) },
     completed: pace.completed, target: pace.target, lastTick: tick,
   };
 });
