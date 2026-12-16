@@ -14,6 +14,7 @@
 - A News page with every story read, its rating and what was done about it; moving news cards on the home page; and a floating market strip on every page, with a pause button.
 - The site, link preview and emails use market green and red in place of violet.
 - The check for demonstration rows asks the database once instead of once for each table, and a page read stops after 20 seconds, so a lost reply cannot hold a page.
+- Long headlines stay inside the moving news cards, and the home page is readable from its first moment.
 - GlobeNewswire refuses cloud servers, so its releases are taken from Alpaca and the headline is checked against the link's address.
 - Business Wire releases now come through Alpaca, because its own feed was shut down. Slow sources get 60 seconds instead of 25, since SEC filings took 23.
 - Fixed: family pages and single-trade pages failed with live data, because they asked Alpaca for the trading calendar in a way saved pages do not allow.
