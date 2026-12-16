@@ -22,6 +22,7 @@ import { now } from "../time/clock";
 import { addMin, etDate, etToUtc, fmtBoth } from "../time/et";
 import { holdingDay, inWindow } from "../time/sessions";
 import { loader } from "./load";
+import { hideAddresses } from "./privacy";
 
 const iso = (d: Date | null | undefined) => d?.toISOString() ?? null;
 const EXIT_TAG: Record<string, string> = { take_profit: "Profit target", stop: "Stop-loss", time_limit: "Time limit", thesis_break: "Reason broke", rule_change: "Rule change", pause_close: "Closed on request", pilot_end: "Pilot ended", trim: "Trimmed" };
@@ -93,16 +94,16 @@ export const getRulesPage = loader(async () => {
   const db = await getDb();
   const [cur, rows] = await Promise.all([getRules(), listRuleVersions()]);
   const ids = rows.flatMap((r) => (r.emailId ? [r.emailId] : []));
-  const mails = ids.length ? await db.select({ id: emails.id, from: emails.fromAddr, subject: emails.subject }).from(emails).where(inArray(emails.id, ids)) : [];
+  const mails = (ids.length ? await db.select({ id: emails.id, from: emails.fromAddr, subject: emails.subject }).from(emails).where(inArray(emails.id, ids)) : []).map((m) => ({ id: m.id, from: hideAddresses(m.from), subject: hideAddresses(m.subject) }));
   const used = await db.select({ v: trades.ruleVersionAtEntry, n: sql<number>`count(*)::int` }).from(trades).groupBy(trades.ruleVersionAtEntry);
-  return { current: cur, versions: rows.map((r) => ({ version: r.version, at: fmtBoth(r.effectiveAt), source: r.source, note: r.note, diff: describeDiff(r.diff), mail: mails.find((m) => m.id === r.emailId) ?? null, trades: used.find((u) => u.v === r.version)?.n ?? 0 })).reverse() };
+  return { current: cur, versions: rows.map((r) => ({ version: r.version, at: fmtBoth(r.effectiveAt), source: r.source, note: r.note && hideAddresses(r.note), diff: describeDiff(r.diff), mail: mails.find((m) => m.id === r.emailId) ?? null, trades: used.find((u) => u.v === r.version)?.n ?? 0 })).reverse() };
 });
 export const getInbox = loader(async () => {
   const db = await getDb();
   const rows = await db.select().from(emails).orderBy(desc(emails.receivedAt)).limit(200);
   const ctl = env().CONTROL_SENDER;
-  const map = (m: (typeof rows)[number]) => ({ id: m.id, from: m.fromAddr, raw: m.fromRaw, subject: m.subject, text: m.text.slice(0, 4000), at: fmtBoth(m.receivedAt), control: m.fromAddr === ctl, auth: m.authResults?.verdict ?? null, authNote: m.authResults?.note ?? null, kind: m.classification ?? m.kind ?? "", action: m.actionTaken, to: m.toAddr });
-  return { control: ctl, received: rows.filter((r) => r.direction === "in").map((m) => ({ ...map(m), reply: rows.filter((r) => r.messageId === m.replyMessageId && r.direction === "out").map(map)[0] ?? null })), sent: rows.filter((r) => r.direction === "out" && r.kind !== "reply").map(map) };
+  const map = (m: (typeof rows)[number]) => ({ id: m.id, from: hideAddresses(m.fromAddr), subject: hideAddresses(m.subject), text: hideAddresses(m.text).slice(0, 4000), at: fmtBoth(m.receivedAt), control: m.fromAddr === ctl, auth: m.authResults?.verdict ?? null, authNote: m.authResults?.note ?? null, kind: m.classification ?? m.kind ?? "", action: m.actionTaken && hideAddresses(m.actionTaken), to: hideAddresses(m.toAddr) });
+  return { control: hideAddresses(ctl), received: rows.filter((r) => r.direction === "in").map((m) => ({ ...map(m), reply: rows.filter((r) => r.messageId === m.replyMessageId && r.direction === "out").map(map)[0] ?? null })), sent: rows.filter((r) => r.direction === "out" && r.kind !== "reply").map(map) };
 });
 export const getSources = loader(async () => {
   const db = await getDb();

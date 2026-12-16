@@ -4,6 +4,7 @@
 
 - The live site left demonstration mode at about 10:30 AM IST, with a starting balance of $100,000.
 - The pilot window is now 16–23 December 2026, six trading days. The brief said 14–18 December, before the submission deadline moved by three days.
+- The public pages shorten every email address except the report's recipient and the system's own inbox.
 
 The phases below were built on 15 December 2026, with later fixes added in place.
 
