@@ -5,11 +5,12 @@ import { getDb } from "../db";
 import { emails } from "../db/schema";
 import { now } from "../time/clock";
 import { etDate, etToUtc } from "../time/et";
+import { controlAddresses } from "./auth";
 import { renderBlocks, type Block, type Inline } from "./html";
 import { getMailer } from "./mailer";
 
-/** Nothing is ever sent anywhere but these two configured addresses, whatever an email or a model asks for. */
-export const allowedRecipients = () => [...new Set([env().REPORT_TO, env().CONTROL_SENDER].map((x) => x.trim().toLowerCase()))];
+/** Nothing is ever sent anywhere but these configured addresses, whatever an email or a model asks for. */
+export const allowedRecipients = () => [...new Set([env().REPORT_TO, ...controlAddresses()].map((x) => x.trim().toLowerCase()))];
 export function assertRecipient(to: string): void { if (!allowedRecipients().includes(to.trim().toLowerCase())) throw new Error("refused: recipient is not REPORT_TO or CONTROL_SENDER"); }
 export const base = () => env().APP_BASE_URL.replace(/\/$/, "");
 export const FOOTER = (): Inline[] => ["Paper trading with no real money. A learning exercise; nothing here is investment advice. ", { text: "Dashboard", href: base() }, " · ", { text: "How to verify", href: `${base()}/verify` }];
@@ -24,7 +25,7 @@ export async function sendEmail(o: { to: string; subject: string; blocks: Block[
   return { id: row!.id, messageId: sent.messageId };
 }
 /** Stops two automatic mailboxes from answering each other for ever. */
-export async function replyAllowed(): Promise<boolean> {
-  const [r] = await (await getDb()).select({ n: sql<number>`count(*)::int` }).from(emails).where(and(eq(emails.direction, "out"), eq(emails.kind, "reply"), gte(emails.receivedAt, etToUtc(etDate(now()), "00:00"))));
+export async function replyAllowed(to: string): Promise<boolean> {
+  const [r] = await (await getDb()).select({ n: sql<number>`count(*)::int` }).from(emails).where(and(eq(emails.direction, "out"), eq(emails.kind, "reply"), eq(emails.toAddr, to), gte(emails.receivedAt, etToUtc(etDate(now()), "00:00"))));
   return (r?.n ?? 0) < LIMITS.replyMaxPerDay;
 }

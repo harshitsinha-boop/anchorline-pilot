@@ -1,6 +1,16 @@
 import { env } from "../config/env";
 import type { AuthResults } from "../db/schema";
 import type { InMessage } from "./mailer";
+import { now } from "../time/clock";
+
+/** A second address for the team's own tests. It needs an end time, and after that moment it is a stranger like any other. */
+export function testSender(): { address: string; until: Date } | null {
+  const e = env();
+  if (!e.TEST_SENDER?.includes("@") || !e.TEST_SENDER_UNTIL) return null;
+  const until = new Date(e.TEST_SENDER_UNTIL);
+  return now() < until ? { address: e.TEST_SENDER.trim().toLowerCase(), until } : null;
+}
+export const controlAddresses = (): string[] => [...new Set([env().CONTROL_SENDER.trim().toLowerCase(), ...(testSender() ? [testSender()!.address] : [])])];
 
 /** The real address in a From header. A display name proves nothing, and two addresses in one header prove less. */
 export function parseAddress(raw: string): { address: string; display: string } | null {
@@ -28,12 +38,12 @@ export function judgeAuth(m: Pick<InMessage, "auth" | "labels" | "from">): AuthR
 export type SenderVerdict = { control: true; auth: AuthResults; address: string } | { control: false; auth: AuthResults; address: string; why: string };
 export function checkSender(m: InMessage): SenderVerdict {
   const auth = judgeAuth(m);
-  const want = env().CONTROL_SENDER.trim().toLowerCase();
+  const may = controlAddresses();
   const p = parseAddress(m.from);
   if (!p) return { control: false, auth, address: m.from.slice(0, 200), why: "the From header does not hold exactly one address" };
-  if (p.address !== want) return { control: false, auth, address: p.address, why: /karthik|anchorline/i.test(p.display) || p.display.toLowerCase().includes(want) ? "the display name claims to be Karthik but the address is not the control address" : "not the control address" };
+  if (!may.includes(p.address)) return { control: false, auth, address: p.address, why: /karthik|anchorline/i.test(p.display) || may.some((x) => p.display.toLowerCase().includes(x)) ? "the display name claims to be Karthik but the address is not the control address" : "not the control address" };
   if (auth.verdict === "fail") return { control: false, auth, address: p.address, why: `it claims the control address but failed authentication (${auth.note})` };
-  const other = m.replyTo.map((r) => parseAddress(r)?.address).find((r) => r !== want);
+  const other = m.replyTo.map((r) => parseAddress(r)?.address).find((r) => r !== p.address);
   if (other !== undefined && m.replyTo.length) return { control: false, auth, address: p.address, why: "its Reply-To points to a different address" };
   return { control: true, auth, address: p.address };
 }

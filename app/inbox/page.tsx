@@ -7,7 +7,7 @@ const KIND: Record<string, string> = { RULE_CHANGE: "Rule change", PAUSE: "Pause
 export default async function Page() {
   const m = await getInbox();
   return (
-    <Shell active="/inbox" title="Inbox" lead={m ? <>Every email that arrived, and what the system did about it. Only {m.control} can change anything. Everyone else is recorded, ignored and not answered. Other addresses are shortened for privacy.</> : "Every email that arrived, and what the system did about it."}>
+    <Shell active="/inbox" title="Inbox" lead={m ? <>Every email that arrived, and what the system did about it. Only {m.control} can change anything{m.test ? `, and until ${m.test.until} the team's own test address, ${m.test.address}` : ""}. Everyone else is recorded, ignored and not answered. Other addresses are shortened for privacy.</> : "Every email that arrived, and what the system did about it."}>
       <Card title="Received">{m?.received.length ? <ul className={s.list}>{m.received.map((x) => <li key={x.id}>
         <div className={s.row}><strong>{x.subject || "No subject"}</strong>{x.control ? <Tag tone="violet">Control address</Tag> : <Tag>Other sender</Tag>}<Tag tone={x.kind === "SUSPICIOUS" ? "bad" : ""}>{KIND[x.kind] ?? (x.kind || "Not sorted yet")}</Tag>{x.auth && <Tag tone={x.auth === "pass" ? "good" : x.auth === "fail" ? "bad" : "warn"}>{x.auth === "pass" ? "Sender confirmed" : x.auth === "fail" ? "Sender check failed" : "Sender not confirmed"}</Tag>}</div>
         <p className="muted">{x.from}, {x.at}</p><p>{x.action ?? "Waiting to be handled"}</p>

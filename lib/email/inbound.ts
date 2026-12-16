@@ -13,7 +13,7 @@ import { addRuleVersion, diffRules, getRules } from "../rules";
 import { now } from "../time/clock";
 import { addMin, fmtBoth } from "../time/et";
 import { answer } from "./answer";
-import { checkSender, stripQuoted } from "./auth";
+import { checkSender, controlAddresses, stripQuoted } from "./auth";
 import type { Block, Inline } from "./html";
 import { getMailer, type InMessage } from "./mailer";
 import { ruleSummary } from "./report-data";
@@ -55,9 +55,11 @@ async function act(row: EmailRow): Promise<string> {
   }
   const body = stripQuoted(row.text) || row.subject;
   const verified = row.authResults?.verdict === "pass";
+  // The answer goes to whoever asked, and only while that address may still give orders.
+  const to = controlAddresses().includes(row.fromAddr) ? row.fromAddr : env().CONTROL_SENDER;
   const reply = async (blocks: Block[]) => {
-    if (!(await replyAllowed())) { await (await getDb()).update(emails).set({ notes: "No reply: today's reply limit was reached" }).where(eq(emails.id, row.id)); return; }
-    const r = await sendEmail({ to: env().CONTROL_SENDER, subject: /^re:/i.test(row.subject) ? row.subject : `Re: ${row.subject}`, title: "Reply from the Anchorline pilot", blocks, kind: "reply", inReplyTo: row.messageId });
+    if (!(await replyAllowed(to))) { await (await getDb()).update(emails).set({ notes: "No reply: today's reply limit was reached" }).where(eq(emails.id, row.id)); return; }
+    const r = await sendEmail({ to, subject: /^re:/i.test(row.subject) ? row.subject : `Re: ${row.subject}`, title: "Reply from the Anchorline pilot", blocks, kind: "reply", inReplyTo: row.messageId });
     await (await getDb()).update(emails).set({ replyMessageId: r.messageId }).where(eq(emails.id, row.id));
   };
   if (row.kind === "auto") { await finish(row.id, { classification: "NOISE", confidence: 1, actionTaken: "Automatic message: no action, no reply" }); return "auto"; }
@@ -114,7 +116,7 @@ async function act(row: EmailRow): Promise<string> {
       return "refused";
     case "REPORT_REQUEST":
       await finish(row.id, { ...cls, actionTaken: "Sent the current report" });
-      await sendReport("report_on_request", row.messageId);
+      await sendReport("report_on_request", row.messageId, to);
       return "report sent";
     case "QUESTION": {
       const a = await answer(body, p.tickers);

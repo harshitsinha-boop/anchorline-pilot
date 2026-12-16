@@ -1,5 +1,5 @@
 import { desc, eq } from "drizzle-orm";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { getBroker } from "@/lib/broker";
 import { env } from "@/lib/config/env";
 import { DEFAULT_RULES } from "@/lib/config/rules";
@@ -9,7 +9,7 @@ import { checkSender, judgeAuth, parseAddress, stripQuoted } from "@/lib/email/a
 import { renderBlocks } from "@/lib/email/html";
 import { mockDeliver, type InMessage } from "@/lib/email/mailer";
 import { planChanges } from "@/lib/email/rule-engine";
-import { sendEmail } from "@/lib/email/send";
+import { allowedRecipients, sendEmail } from "@/lib/email/send";
 import { tick } from "@/lib/jobs/scheduler";
 import { stubEmail } from "@/lib/llm/email-parse";
 import { getRules } from "@/lib/rules";
@@ -34,6 +34,20 @@ describe("who sent it", () => {
     expect(checkSender(msg({ auth: { dmarc: "fail", spf: "fail" } })).control).toBe(false);
     expect(checkSender(msg({ replyTo: ["elsewhere@evil.example"] })).control).toBe(false);
     expect(checkSender(msg({ replyTo: [env().CONTROL_SENDER] })).control).toBe(true);
+  });
+  it("lets a test address in beside the control address, only until its end time", () => {
+    const other = msg({ from: "tester@pg27.mesaschool.co" }), until = (min: number) => vi.stubEnv("TEST_SENDER_UNTIL", new Date(now().getTime() + min * 60_000).toISOString());
+    expect(checkSender(other).control).toBe(false);
+    vi.stubEnv("TEST_SENDER", "Tester@pg27.mesaschool.co");
+    expect(checkSender(other).control).toBe(false); // no end time, so it is off
+    until(5);
+    expect(checkSender(other).control).toBe(true); expect(checkSender(msg({})).control).toBe(true); expect(allowedRecipients()).toContain("tester@pg27.mesaschool.co");
+    expect(checkSender(msg({ from: "third@pg27.mesaschool.co" })).control).toBe(false);
+    expect(checkSender(msg({ from: "tester@pg27.mesaschool.co", auth: { dmarc: "fail", spf: "fail" } })).control).toBe(false);
+    expect(checkSender(msg({ from: "tester@pg27.mesaschool.co", replyTo: [env().CONTROL_SENDER] })).control).toBe(false);
+    until(-1);
+    expect(checkSender(other).control).toBe(false); expect(allowedRecipients()).not.toContain("tester@pg27.mesaschool.co");
+    vi.unstubAllEnvs();
   });
   it("does not trust a DKIM pass for someone else's domain", () => { expect(judgeAuth(msg({ auth: { dkim: "pass", dkimDomain: "evil.example" } })).verdict).not.toBe("pass"); expect(judgeAuth(msg({ auth: null })).verdict).toBe("unverified"); });
   it("drops quoted history, so an old command in a reply is not read again", () => { expect(stripQuoted("Thanks\n\nOn Mon, 14 Dec 2026 at 19:15, Pilot <p@x.example> wrote:\n> PAUSE\n> more")).toBe("Thanks"); expect(stripQuoted("Looks good\n> PAUSE")).toBe("Looks good"); });

@@ -26,6 +26,7 @@ const schema = z.object({
   AGENTMAIL_API_KEY: opt, AGENTMAIL_INBOX_ID: opt, AGENTMAIL_WEBHOOK_SECRET: opt,
   CONTROL_SENDER: def("squad_1@pg27.mesaschool.co"),
   REPORT_TO: def("squad_1@pg27.mesaschool.co"),
+  TEST_SENDER: opt, TEST_SENDER_UNTIL: z.preprocess(blank, z.iso.datetime({ offset: true }).optional()),
   FINNHUB_API_KEY: opt, FRED_API_KEY: opt, SEC_USER_AGENT: opt,
   CRON_SECRET: opt, ADMIN_TOKEN: opt,
   GITHUB_REPO_URL: opt, HEALTHCHECKS_PING_URL: opt,

@@ -1,3 +1,4 @@
+import { testSender } from "./auth";
 import { env } from "../config/env";
 import { fmtBoth, fmtEt } from "../time/et";
 import type { Block, Inline } from "./html";
@@ -61,9 +62,12 @@ export function reportBlocks(d: ReportData): { subject: string; title: string; b
   b.push({ buttons: [{ text: "Full detail for Karthik", href: `${base()}/karthik` }, { text: "Summary for Mr Anand", href: `${base()}/owner` }, { text: "A family's share", href: `${base()}/family/family-01` }] });
   return { subject: `Anchorline pilot · ${dayLabel(d.date)} · pre-open report`, title: `Pre-open report, ${dayLabel(d.date)}`, blocks: b };
 }
-export async function sendReport(kind: "report" | "report_on_request" = "report", inReplyTo?: string): Promise<string> {
+export async function sendReport(kind: "report" | "report_on_request" = "report", inReplyTo?: string, to?: string): Promise<string> {
   const d = await collectReport();
   const r = reportBlocks(d);
-  await sendEmail({ to: kind === "report" ? env().REPORT_TO : env().CONTROL_SENDER, subject: r.subject, title: r.title, blocks: r.blocks, kind, inReplyTo });
+  await sendEmail({ to: kind === "report" ? env().REPORT_TO : to ?? env().CONTROL_SENDER, subject: r.subject, title: r.title, blocks: r.blocks, kind, inReplyTo });
+  // While a test address is on, it gets a copy. A failed copy must never make the real report go out twice.
+  const test = testSender();
+  if (kind === "report" && test && test.address !== env().REPORT_TO.trim().toLowerCase()) await sendEmail({ to: test.address, subject: r.subject, title: r.title, blocks: r.blocks, kind: "report_copy" }).catch((e) => console.error("[report copy]", e));
   return `sent: ${list(d.bought.length, "buy")}, ${list(d.sold.length, "sale")}, ${list(d.planned.length, "trade")} planned`;
 }

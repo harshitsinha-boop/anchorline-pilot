@@ -49,7 +49,7 @@ Times near the close move with Alpaca's calendar, so early closes need no specia
 - Shorting is switched off and margin set to 1x at the broker, and checked each day.
 - The database is reachable only from the server. Row level security is on for every table, with no public policies.
 - The timer, the admin routes and the email webhook each need their own secret. `CRON_SECRET` is kept in Supabase Vault, not in the SQL.
-- Only `CONTROL_SENDER` can change rules, and the sender check must not fail. Outgoing mail can go only to that address and `REPORT_TO`.
+- Only `CONTROL_SENDER` can change rules (`TEST_SENDER` can too, but only until `TEST_SENDER_UNTIL`, and the inbox page says so while it lasts), and the sender check must not fail. Outgoing mail can go only to that address and `REPORT_TO`.
 - Known keys are removed from errors, logs and emails.
 - Pages send a content security policy and show all outside text escaped.
 

@@ -1,3 +1,4 @@
+import { testSender } from "../email/auth";
 import Anthropic from "@anthropic-ai/sdk";
 import { AgentMailClient } from "agentmail";
 import { sql } from "drizzle-orm";
@@ -57,6 +58,8 @@ export async function runDoctor(): Promise<Check[]> {
   if (!mock) await run("Email", "AgentMail inbox", async () => { const r = await new AgentMailClient({ apiKey: e.AGENTMAIL_API_KEY! }).inboxes.get(e.AGENTMAIL_INBOX_ID!); return [true, `${r.inboxId} answers`]; });
   else put("Email", "AgentMail inbox", true, "mock outbox");
   put("Email", "Rule changes accepted from", true, e.CONTROL_SENDER);
+  const test = testSender();
+  if (test) put("Email", "Test address, for now", true, `on until ${test.until.toISOString()}`);
   put("Email", "Reports go to", true, e.REPORT_TO);
 
   await Promise.all(newsSources().map((s) => run("News", sourceDef(s.key).name, async () => { const r = await s.fetchSince(addMin(now(), -24 * 60), { watch: ["AAPL"] }); return [r.items.length ? true : null, `${r.items.length} items in the last day`]; }, true)));
