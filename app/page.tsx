@@ -10,6 +10,7 @@ import { addDays, fmtDay } from "@/lib/time/et";
 import { getChrome, getOverview } from "@/lib/view/data";
 import { getPulse } from "@/lib/view/pulse";
 import { NewsStrip } from "@/components/News";
+import { Holdings } from "@/components/Holdings";
 import { Doors, Flow, Market, NextUp, Pips, Split, Stories, Timeline, Trend, Trust } from "@/components/Pulse";
 import { s as u } from "@/components/ui";
 import s from "./landing.module.css";
@@ -32,7 +33,7 @@ export default async function Landing() {
   const [c, o, p] = await Promise.all([getChrome(), getOverview(), getPulse()]);
   const live = o?.live ? o : null, e = env(), a = live?.audit;
   const rows: [string, React.ReactNode, string?][] = [
-    ["Open positions", a ? a.positions.length : "no data yet"], ["Win rate", live?.winRate != null ? `${live.winRate.toFixed(0)}%` : "no data yet"], ["Longest hold", c ? c.hold.replace("Holds up to ", "") : "no data yet"], ["Average hold", live?.avgHoldDays != null ? `${live.avgHoldDays.toFixed(1)} days` : "no data yet"],
+    ["Open positions", a ? a.positions.length : "no data yet"], ["Win rate", live?.winRate != null ? `${live.winRate.toFixed(0)}%` : "no data yet"], ["Longest hold", c ? c.holdShort : "no data yet"], ["Average hold", live?.avgHoldDays != null ? `${live.avgHoldDays.toFixed(1)} days` : "no data yet"],
     ["Cash", a ? `${a.cashPct.toFixed(1)}%` : "no data yet"], ["Largest position", a ? <>{a.largestPct.toFixed(1)}% <i>of 10%</i></> : "no data yet"], ["Rule breaches", a ? a.breaches.length : "no data yet", a ? (a.breaches.length ? "down" : "up") : undefined],
   ];
   return (
@@ -69,6 +70,7 @@ export default async function Landing() {
               <div className={s.chart}><PortfolioChart points={live?.points ?? []} days={c?.pilot.days ?? []} height={190} /></div>
               <div className={s.cards}><h2>{new Date(`${e.PILOT_START}T12:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}</h2><Calendar today={c?.today ?? null} days={c?.pilot.days ?? []} /><dl>{rows.map(([k, v, t]) => <div key={k}><dt>{k}</dt><dd className={t}>{v}</dd></div>)}</dl></div>
             </div>
+            {live && <Holdings a={a} start={o?.start ?? null} />}
             <NewsStrip starts={p?.begun ? undefined : p?.steps[0]?.time} />
             <Flow p={p} />
             <div className={u.cols}><div className={u.stack}><Timeline p={p} /><Trust p={p} /></div><div className={u.stack}><Stories p={p} /><Market p={p} /></div></div>

@@ -37,7 +37,7 @@ export const getChrome = loader(async () => {
   const over = date > e.PILOT_END || (date === e.PILOT_END && win.at(-1) !== undefined && t >= win.at(-1)!.close);
   return {
     now: t.toISOString(), today: date, frozen: isMock(), marketOpen: sessions.some((s) => t >= s.open && t < s.close), account: audit?.account ?? null, reconciledAt: audit?.at ?? reconciled ?? null,
-    ruleVersion: rules.version, hold: `Holds up to ${rules.rules.max_hold_days} trading ${rules.rules.max_hold_days === 1 ? "day" : "days"}${rules.rules.hold_over_weekend ? "" : ", never over a weekend"}`, cashFloor: rules.rules.min_cash_pct, paused: rules.rules.trading_paused, pilot: { state: begun === 0 ? ("before" as const) : over ? ("over" as const) : ("running" as const), day: begun, total: win.length, days: win.map((s) => s.date) },
+    ruleVersion: rules.version, holdShort: `${rules.rules.max_hold_days} days${rules.rules.hold_over_weekend ? "" : ", no weekends"}`, hold: `Holds up to ${rules.rules.max_hold_days} trading ${rules.rules.max_hold_days === 1 ? "day" : "days"}${rules.rules.hold_over_weekend ? "" : ", never over a weekend"}`, cashFloor: rules.rules.min_cash_pct, paused: rules.rules.trading_paused, pilot: { state: begun === 0 ? ("before" as const) : over ? ("over" as const) : ("running" as const), day: begun, total: win.length, days: win.map((s) => s.date) },
     completed: pace.completed, target: pace.target, lastTick: tick,
   };
 });
@@ -55,7 +55,8 @@ async function series(): Promise<Point[]> {
 export const getOverview = loader(async () => {
   const audit = await getAudit();
   const [r, points, pace] = await Promise.all([results(audit), series(), getPace()]);
-  return { ...r, trades: [], points, pace, live: !!(await getBaseline()) };
+  const base = await getBaseline();
+  return { ...r, trades: [], points, pace, live: !!base, start: base?.equity ?? null };
 });
 
 const ret = (t: Trade) => (t.status === "closed" ? t.returnPct : t.entryPrice && t.lastPrice ? ((t.lastPrice - t.entryPrice) / t.entryPrice) * 100 : null);
