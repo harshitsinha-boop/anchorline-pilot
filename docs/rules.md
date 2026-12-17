@@ -65,4 +65,6 @@ A few changes weaken a core protection. They wait for a four-digit code sent bac
 11. An exit within the holding limit, a stop and a target are all set.
 12. The rule version is recorded.
 
+A buy that does not fill promptly is cancelled: about two minutes after the opening orders, and at the next five-minute check later in the day. Shares already bought keep their stop and target.
+
 Every check is stored with what was found and what was needed, for trades that passed and for those that did not.

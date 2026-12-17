@@ -19,7 +19,7 @@ export async function Shell({ active, title, lead, pick, children }: { active: s
       <main>
         <div className={s.head}>
           <h1>{title}</h1>{lead && <p>{lead}</p>}{pick}
-          {c && <div className={s.facts}><span className={c.marketOpen ? s.dotg : s.dotr}>US market {c.marketOpen ? "open" : "closed"}</span>{c.account && <span>Paper account <b>{c.account}</b></span>}{c.reconciledAt && <span>Checked with Alpaca <b><Ago at={c.reconciledAt} now={c.now} frozen={c.frozen} /></b></span>}<span>Rules <b>version {c.ruleVersion}</b></span>{c.paused && <b className="down">Trading is paused</b>}</div>}
+          {c && <div className={s.facts}><span className={c.marketOpen ? s.dotg : s.dotr}>US market {c.marketOpen ? "open" : "closed"}</span>{c.account && <span>Paper account <b>{c.account}</b></span>}{c.reconciledAt && <span>Checked with Alpaca <b><Ago at={c.reconciledAt} now={c.now} frozen={c.frozen} /></b></span>}<span>Rules <b>version {c.ruleVersion}</b></span><span><b>{c.hold}</b></span>{c.paused && <b className="down">Trading is paused</b>}</div>}
         </div>
         <div className={s.stack}><DemoBlock />{children}</div>
       </main>

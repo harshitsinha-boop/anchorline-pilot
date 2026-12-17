@@ -1,4 +1,3 @@
-import { controlAddresses, testSender } from "../email/auth";
 import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { getSessions } from "../broker";
 import { env, isMock } from "../config/env";
@@ -38,7 +37,7 @@ export const getChrome = loader(async () => {
   const over = date > e.PILOT_END || (date === e.PILOT_END && win.at(-1) !== undefined && t >= win.at(-1)!.close);
   return {
     now: t.toISOString(), today: date, frozen: isMock(), marketOpen: sessions.some((s) => t >= s.open && t < s.close), account: audit?.account ?? null, reconciledAt: audit?.at ?? reconciled ?? null,
-    ruleVersion: rules.version, cashFloor: rules.rules.min_cash_pct, paused: rules.rules.trading_paused, pilot: { state: begun === 0 ? ("before" as const) : over ? ("over" as const) : ("running" as const), day: begun, total: win.length, days: win.map((s) => s.date) },
+    ruleVersion: rules.version, hold: `Holds up to ${rules.rules.max_hold_days} trading ${rules.rules.max_hold_days === 1 ? "day" : "days"}${rules.rules.hold_over_weekend ? "" : ", never over a weekend"}`, cashFloor: rules.rules.min_cash_pct, paused: rules.rules.trading_paused, pilot: { state: begun === 0 ? ("before" as const) : over ? ("over" as const) : ("running" as const), day: begun, total: win.length, days: win.map((s) => s.date) },
     completed: pace.completed, target: pace.target, lastTick: tick,
   };
 });
@@ -102,9 +101,8 @@ export const getRulesPage = loader(async () => {
 export const getInbox = loader(async () => {
   const db = await getDb();
   const rows = await db.select().from(emails).orderBy(desc(emails.receivedAt)).limit(200);
-  const ctl = controlAddresses(), test = testSender();
   const map = (m: (typeof rows)[number]) => ({ id: m.id, from: hideAddresses(m.fromAddr), subject: hideCodes(hideAddresses(m.subject)), text: hideCodes(hideAddresses(m.text)).slice(0, 4000), at: fmtBoth(m.receivedAt), control: m.fromAddr === env().CONTROL_SENDER.toLowerCase() || m.fromAddr === env().TEST_SENDER?.toLowerCase(), auth: m.authResults?.verdict ?? null, authNote: m.authResults?.note ?? null, kind: m.classification ?? m.kind ?? "", action: m.actionTaken && hideAddresses(m.actionTaken), to: hideAddresses(m.toAddr) });
-  return { control: hideAddresses(ctl[0]!), test: test && { address: hideAddresses(test.address), until: fmtBoth(test.until) }, received: rows.filter((r) => r.direction === "in").map((m) => ({ ...map(m), reply: rows.filter((r) => r.messageId === m.replyMessageId && r.direction === "out").map(map)[0] ?? null })), sent: rows.filter((r) => r.direction === "out" && r.kind !== "reply").map(map) };
+  return { received: rows.filter((r) => r.direction === "in").map((m) => ({ ...map(m), reply: rows.filter((r) => r.messageId === m.replyMessageId && r.direction === "out").map(map)[0] ?? null })), sent: rows.filter((r) => r.direction === "out" && r.kind !== "reply").map(map) };
 });
 export const getSources = loader(async () => {
   const db = await getDb();

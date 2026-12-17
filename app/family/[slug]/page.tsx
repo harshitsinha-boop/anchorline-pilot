@@ -5,7 +5,7 @@ import { getPulse } from "@/lib/view/pulse";
 import { NextUp, Timeline } from "@/components/Pulse";
 import { Shell } from "@/components/Shell";
 import { Card, Empty, KV, pct, s, Tag, tone, usd } from "@/components/ui";
-import { FAMILIES, FAMILIES_LABEL } from "@/lib/config/families";
+import { FAMILIES } from "@/lib/config/families";
 import { fmtBoth, fmtDay } from "@/lib/time/et";
 import { getFamily } from "@/lib/view/data";
 export const revalidate = 30;
@@ -20,12 +20,12 @@ export default async function Page({ params }: P) {
   const [f, p] = await Promise.all([getFamily(slug), getPulse()]);
   const ch = f?.value != null ? ((f.value - f.put) / f.put) * 100 : null;
   return (
-    <Shell active={`/family/${slug}`} title={`${def.name}: your share`} lead="What your money is worth, and what happened to it, in plain words." pick={<FamilyPicker key={slug} slug={slug} families={FAMILIES.map((x) => ({ slug: x.slug, name: x.name }))} />}>
+    <Shell active={`/family/${slug}`} title={`${def.name}: your share`} pick={<FamilyPicker key={slug} slug={slug} families={FAMILIES.map((x) => ({ slug: x.slug, name: x.name }))} />}>
       <Card>{f?.value != null && f.since ? <div className={s.stack}>
         <div><p className={s.hero}>{usd(f.value)}</p>{f.fx && <p style={{ fontSize: 22, marginTop: 12 }}>{inr(f.value * f.fx.rate)}</p>}<p style={{ marginTop: 8 }}><span className={tone(ch)}>{pct(ch)}</span> <span className="muted">since the start ({usd(f.value - f.put)} on {usd(f.put)})</span></p></div>
         <p className="muted">{f.fx ? `1 US dollar = ₹${f.fx.rate.toFixed(2)} on ${fmtDay(f.fx.date)}. ${f.fx.source}.` : "No exchange rate yet."}{f.at ? ` Value as of ${fmtBoth(new Date(f.at))}.` : ""}</p>
       </div> : <Empty>The figures start with the first trading day.</Empty>}</Card>
-      <p><Tag tone="warn">Illustrative</Tag> <span className="muted">{FAMILIES_LABEL}</span></p>
+      <p><Tag tone="warn">Illustrative split</Tag></p>
       <div className={s.cols}>
         <Card title="What happened this week">{f?.since ? <div className={s.stack}>
           <p>{f.bought ? `The system made ${f.bought} ${f.bought === 1 ? "purchase" : "purchases"}, each after a news story about that company.` : "The system has not bought anything yet. It waits for a news story that is good enough."} {f.sold ? `It has since sold ${f.sold} of them, and ${f.won} of those made money.` : ""}</p>

@@ -80,7 +80,9 @@ export const SCHEDULE = {
 export const LIMITS = {
   newsMaxAgeHoursPreopen: 18, newsMaxAgeHoursIntraday: 2, excerptMaxChars: 4000, triageBatch: 40, triageMaxPerTick: 120,
   shortlist: 16, shortlistWide: 24, shortlistIntraday: 4, shortlistIntradayWide: 8, decideChunk: 4,
-  limitSlippagePct: 0.2, entryTimeoutMin: 10, cashBufferPct: 1, baseWeightPct: 5.5, minWeightPct: 2,
+  /** A buy still waiting at this age is cancelled at the next check. Just under two minutes, so the check two minutes after the open catches it. */
+  entryTimeoutMin: 1.5,
+  limitSlippagePct: 0.2, cashBufferPct: 1, baseWeightPct: 5.5, minWeightPct: 2,
   /** A holding is trimmed once it passes this share of the position cap, back to trimTarget of it. */
   trimTrigger: 0.95, trimTarget: 0.85, macroBlackoutMin: 10, replyMaxPerDay: 25, confirmTtlHours: 72,
   /** The search for ideas is paced to reach the trade target within this many sessions, and carries on after it. */

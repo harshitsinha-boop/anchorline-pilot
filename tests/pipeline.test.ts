@@ -67,19 +67,55 @@ describe("the gate is asked again at the open", () => {
 });
 describe("an order that fills only in part", () => {
   beforeEach(() => fresh());
-  it("cancels the rest after ten minutes, protects what it has and still exits", async () => {
+  it("cancels the rest after two minutes, protects what it has and still exits", async () => {
     await morning("08:45");
     const b = getBroker() as MockBroker;
     const [p] = await (await getDb()).select().from(proposals).where(eq(proposals.status, "approved")).limit(1);
     b.partial.set(p!.ticker, 0.5);
     go("2026-12-14", "09:40"); await tick();
-    for (const t of ["09:45", "09:50", "09:55"]) { go("2026-12-14", t); await tick(); }
+    for (const t of ["09:41", "09:42"]) { go("2026-12-14", t); await tick(); }
     const [t] = await (await getDb()).select().from(trades).where(eq(trades.proposalId, p!.id));
     expect(t!.status).toBe("open"); expect(t!.filledQty).toBeLessThan(t!.qty); expect(t!.filledQty).toBeGreaterThan(0);
     const stop = await b.getOrder(t!.slOrderId!); expect(stop!.status).toBe("new"); expect(stop!.qty).toBe(t!.filledQty);
     expect((await b.getOrder(t!.entryOrderId!))!.status).toBe("canceled");
     const r = (await import("@/lib/jobs/trades")); expect(await r.exitTrade(t!, "time_limit", "test")).toBe(true);
     expect((await b.getPositions()).find((x) => x.symbol === t!.ticker)).toBeUndefined();
+  });
+});
+describe("an order that does not fill", () => {
+  beforeEach(() => fresh());
+  const stalled = async () => {
+    await morning("08:45");
+    const b = getBroker() as MockBroker;
+    const [p] = await (await getDb()).select().from(proposals).where(eq(proposals.status, "approved")).limit(1);
+    b.partial.set(p!.ticker, 0);
+    go("2026-12-14", "09:40"); await tick();
+    return { b, p: p!, trade: async () => (await (await getDb()).select().from(trades).where(eq(trades.proposalId, p!.id)))[0]! };
+  };
+  it("is left alone at one minute, cancelled at two, and can never fill later", async () => {
+    const { b, p, trade } = await stalled();
+    go("2026-12-14", "09:41"); await tick(); expect((await trade()).status).toBe("pending");
+    go("2026-12-14", "09:42"); await tick();
+    const t = await trade();
+    expect(t).toMatchObject({ status: "cancelled", filledQty: 0 }); expect(t.exitNote).toMatch(/cancelled/);
+    b.partial.delete(p.ticker); // the price comes back to our limit
+    const n = (await buys()).length;
+    for (const x of ["09:45", "09:50", "10:00"]) { go("2026-12-14", x); await tick(); }
+    const o = (await b.getOrder(t.entryOrderId!))!;
+    expect(o.status).toBe("canceled"); expect(o.legs.every((l) => l.status === "canceled")).toBe(true);
+    expect((await b.getPositions()).some((x) => x.symbol === p.ticker)).toBe(false);
+    expect((await buys()).slice(n).some((x) => x.symbol === p.ticker)).toBe(false);
+  });
+  it("is kept, with its stop, if it fills in the moment it is being cancelled", async () => {
+    const { b, p, trade } = await stalled();
+    const real = b.cancelOrder.bind(b);
+    const spy = vi.spyOn(b, "cancelOrder").mockImplementation(async (id) => {
+      if (id !== (await trade()).entryOrderId) return real(id);
+      b.partial.delete(p.ticker); go("2026-12-14", "09:43"); // filled first, so the broker refuses the cancel
+    });
+    go("2026-12-14", "09:42"); await tick(); spy.mockRestore();
+    const t = await trade();
+    expect(t.status).toBe("open"); expect(t.filledQty).toBe(t.qty); expect((await b.getOrder(t.slOrderId!))!.status).toBe("new");
   });
 });
 describe("cash", () => {

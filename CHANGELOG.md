@@ -21,6 +21,9 @@
 - Fixed: family pages and single-trade pages failed with live data, because they asked Alpaca for the trading calendar in a way saved pages do not allow.
 - Fixed: the app accepted AgentMail's instant notifications but ignored their content, so emails waited for the five-minute check.
 - The public pages shorten every email address except the report's recipient and the system's own inbox.
+- A buy that has not filled about two minutes after the opening orders is cancelled (it was ten). On the first evening three orders filled 6 to 13 minutes late, as the price fell through the limit, and all three then hit their stops. Later in the day the check runs every five minutes, so an order can wait up to five.
+- The pages no longer explain their rules under each heading. The rules are on the Rules page and in docs/rules.md.
+- Every page shows how long a position may be held (up to two trading days, never over a weekend), and the overview shows it as "Longest hold".
 
 The phases below were built on 15 December 2026, with later fixes added in place.
 

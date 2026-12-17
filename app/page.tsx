@@ -32,7 +32,7 @@ export default async function Landing() {
   const [c, o, p] = await Promise.all([getChrome(), getOverview(), getPulse()]);
   const live = o?.live ? o : null, e = env(), a = live?.audit;
   const rows: [string, React.ReactNode, string?][] = [
-    ["Open positions", a ? a.positions.length : "no data yet"], ["Win rate", live?.winRate != null ? `${live.winRate.toFixed(0)}%` : "no data yet"], ["Average hold", live?.avgHoldDays != null ? `${live.avgHoldDays.toFixed(1)} days` : "no data yet"],
+    ["Open positions", a ? a.positions.length : "no data yet"], ["Win rate", live?.winRate != null ? `${live.winRate.toFixed(0)}%` : "no data yet"], ["Longest hold", c ? c.hold.replace("Holds up to ", "") : "no data yet"], ["Average hold", live?.avgHoldDays != null ? `${live.avgHoldDays.toFixed(1)} days` : "no data yet"],
     ["Cash", a ? `${a.cashPct.toFixed(1)}%` : "no data yet"], ["Largest position", a ? <>{a.largestPct.toFixed(1)}% <i>of 10%</i></> : "no data yet"], ["Rule breaches", a ? a.breaches.length : "no data yet", a ? (a.breaches.length ? "down" : "up") : undefined],
   ];
   return (
@@ -42,7 +42,7 @@ export default async function Landing() {
       <main>
         <section className={s.hero}>
           <h1><span><em>Anchorline</em> Reads the News,</span> <span>Trades by the Rules.</span></h1>
-          <p>An autonomous pilot trading a $100,000 paper portfolio in US stocks, <span>{range(e.PILOT_START, e.PILOT_END)}</span>. Every position starts from a dated news event, carries a written reason, and clears a code-enforced risk gate before it reaches the broker.</p>
+          <p>An autonomous pilot trading a $100,000 paper portfolio in US stocks, <span>{range(e.PILOT_START, e.PILOT_END)}</span>.</p>
           <div className={s.actions}><Link href="/trades" className={s.primary}>See every trade</Link><Link href="/verify" className={s.second}>How to verify</Link></div>
         </section>
         <div className={s.strip} aria-hidden />

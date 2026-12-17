@@ -47,11 +47,11 @@ export default async function Page({ params }: P) {
           </div>
         </Card>
       </div>
-      <Card title="3. The risk gate" lead={<>Code, not the AI, makes these twelve checks. All of them must pass before an order can exist. They used <To href="/rules">rule version {gate?.ruleVersion ?? t.ruleVersionAtEntry}</To>.</>}>
+      <Card title="3. The risk gate" lead={<>Checked under <To href="/rules">rule version {gate?.ruleVersion ?? t.ruleVersionAtEntry}</To></>}>
         {gate ? <div className={s.scroll}><table className={`${s.table} ${s.cards}`}><thead><tr><th>Check</th><th>Found</th><th>Needed</th><th>Outcome</th></tr></thead><tbody>{gate.checks.map((c) => <tr key={c.id}><td className={s.full}>{c.id}. {c.name}</td><td data-l="Found">{c.value}</td><td data-l="Needed">{c.limit}</td><td>{c.passed ? <Tag tone="good">✓ Passed</Tag> : <Tag tone="bad">✕ Stopped</Tag>}</td></tr>)}</tbody></table></div> : <Empty />}
       </Card>
       <div className={s.cols}>
-        <Card title="4. The broker's record" lead="Look these up in the Alpaca paper account. The client order ID is the trade ID on this page.">
+        <Card title="4. The broker's record">
           <KV rows={[["Client order ID", <M key="a">{t.id}</M>], ["Buy order", <M key="b">{t.entryOrderId ?? "none"}</M>], ["Bought", t.entryPrice ? `${t.filledQty} of ${t.qty} at $${t.entryPrice.toFixed(4)}` : "nothing"], ["Profit target order", <M key="c">{t.tpOrderId ?? "none"}</M>], ["Stop order", <M key="d">{t.slOrderId ?? "none"}</M>], ...(t.exitOrderId ? [["Sell order", <M key="e">{t.exitOrderId}</M>] as [string, React.ReactNode]] : []), ...t.trims.map((y, i) => [`Reduced by ${y.qty}`, <span key={i}>at ${y.price.toFixed(2)}, {fmtBoth(new Date(y.at))}<br /><M>{y.orderId}</M></span>] as [string, React.ReactNode]), ["Match", t.verificationNote ?? "not checked yet"], ["Last matched", t.alpacaVerifiedAt ? fmtBoth(t.alpacaVerifiedAt) : "not yet"]]} />
         </Card>
         <Card title="5. How it ended, and the lesson">

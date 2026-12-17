@@ -31,7 +31,7 @@ export function Flow({ p }: { p: Pulse | null }) {
 }
 export function Timeline({ p }: { p: Pulse | null }) {
   if (!p?.steps.length) return null;
-  return <Card title={`Timetable for ${p.day}`} lead="Indian time. It runs by itself."><ol className={s.line}>{p.steps.map((x) => <li key={x.label} className={s[x.state]}><time dateTime={x.at}>{x.time}</time><div><strong>{x.label}</strong><p>{x.note}</p></div></li>)}</ol></Card>;
+  return <Card title={`Timetable for ${p.day}`} lead="Indian time"><ol className={s.line}>{p.steps.map((x) => <li key={x.label} className={s[x.state]}><time dateTime={x.at}>{x.time}</time><div><strong>{x.label}</strong></div></li>)}</ol></Card>;
 }
 export function Stories({ p }: { p: Pulse | null }) {
   return <Card title="Latest news it has read">{p?.stories.length ? <ul className={u.list}>{p.stories.map((x) => <li key={x.id}><div className={u.row}><strong>{x.ticker}</strong><Tag tone={x.direction === "bullish" ? "good" : x.direction === "bearish" ? "bad" : ""}>{x.direction === "bullish" ? "↑ Good news" : x.direction === "bearish" ? "↓ Bad news" : "→ Neutral"}</Tag><span className="muted">{x.source}, <Ago at={x.at} now={p.now} frozen={false} /></span></div><Ext href={x.url}>{x.title}</Ext><div className={s.weigh}><span>{x.kind}. Importance</span><div className={u.bar}><i className={s.grow} style={{ width: `${x.weight * 100}%` }} /></div><span>{x.weight.toFixed(1)}</span></div></li>)}</ul>
@@ -45,7 +45,7 @@ export function Market({ p }: { p: Pulse | null }) {
 }
 export function Trust({ p }: { p: Pulse | null }) {
   if (!p?.trust.length) return null;
-  return <Card title="How far it trusts each source" lead="The white mark is where each one started. Results move the bar."><ul className={s.trust}>{p.trust.map((x, i) => <li key={x.key}><div className={`${u.row} ${u.between}`}><span>{x.name}</span><strong>{Math.abs(x.trust - x.start) > 0.005 && <Trend x={x.trust - x.start} />} {x.trust.toFixed(2)}</strong></div><div className={u.bar}><i className={s.grow} style={{ width: `${x.trust * 100}%`, "--i": i } as React.CSSProperties} /><b style={{ left: `${x.start * 100}%` }} /></div></li>)}</ul><p style={{ marginTop: 16 }}><To href="/sources">How trust is earned</To></p></Card>;
+  return <Card title="How far it trusts each source" lead="White mark: starting score"><ul className={s.trust}>{p.trust.map((x, i) => <li key={x.key}><div className={`${u.row} ${u.between}`}><span>{x.name}</span><strong>{Math.abs(x.trust - x.start) > 0.005 && <Trend x={x.trust - x.start} />} {x.trust.toFixed(2)}</strong></div><div className={u.bar}><i className={s.grow} style={{ width: `${x.trust * 100}%`, "--i": i } as React.CSSProperties} /><b style={{ left: `${x.start * 100}%` }} /></div></li>)}</ul><p style={{ marginTop: 16 }}><To href="/sources">How trust is earned</To></p></Card>;
 }
 /** One bar for each finished trade, oldest first: up for a gain, down for a loss. */
 export function Results({ rows }: { rows: TradeRow[] }) {

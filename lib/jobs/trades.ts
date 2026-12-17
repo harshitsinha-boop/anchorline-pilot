@@ -46,7 +46,7 @@ export async function syncTrade(t0: Trade): Promise<Trade> {
     const base = { entryOrderId: o.id, filledQty: o.filledQty, openQty: o.filledQty, entryPrice: o.filledAvgPrice, entryAt: o.filledQty ? (o.filledAt ?? t.entryAt ?? now()) : null };
     if (o.status === "filled") await save(t.id, { ...base, status: "open", tpOrderId: o.legs.find((l) => l.type === "limit")?.id ?? null, slOrderId: o.legs.find((l) => l.type.startsWith("stop"))?.id ?? null });
     else if (DEAD.includes(o.status)) {
-      if (!o.filledQty) await save(t.id, { ...base, status: "cancelled", exitNote: o.status === "rejected" ? "The broker rejected the order" : `Not filled within ${LIMITS.entryTimeoutMin} minutes` });
+      if (!o.filledQty) await save(t.id, { ...base, status: "cancelled", exitNote: o.status === "rejected" ? "The broker rejected the order" : "Not bought: the order did not fill promptly at our price, so it was cancelled" });
       else { await save(t.id, { ...base, status: "open" }); await protect({ ...t, ...base } as Trade, o.filledQty); }
     } else await save(t.id, base);
     t = (await getTrade(t.id))!;
