@@ -64,13 +64,13 @@ export default async function Landing() {
             </div>
             <DemoBlock />
             <NextUp p={p} />
+            {live && <Holdings a={a} start={o?.start ?? null} />}
             <div className={s.grid}>
               <div className={s.stat}><span>Portfolio value</span><strong>{live ? usd(live.equity) : "No data yet"}</strong>{live && <b className={tone(live.returnPct)}><Trend x={live.returnPct} /> {pct(live.returnPct)}</b>}{a && <div className={s.mini}><Split cash={a.cashPct} floor={c?.cashFloor ?? 15} /></div>}</div>
               <div className={s.stat}><span>Completed trades</span><strong>{live ? <>{live.completed}<i> / {live.target}</i></> : "No data yet"}</strong>{live && <b className={s.small}>{live.completed >= live.target ? "target met" : `${live.pace.open} open now`}</b>}{live && <div className={s.mini}><Pips done={live.completed} open={live.pace.open} total={live.target} /></div>}</div>
               <div className={s.chart}><PortfolioChart points={live?.points ?? []} days={c?.pilot.days ?? []} height={190} /></div>
               <div className={s.cards}><h2>{new Date(`${e.PILOT_START}T12:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}</h2><Calendar today={c?.today ?? null} days={c?.pilot.days ?? []} /><dl>{rows.map(([k, v, t]) => <div key={k}><dt>{k}</dt><dd className={t}>{v}</dd></div>)}</dl></div>
             </div>
-            {live && <Holdings a={a} start={o?.start ?? null} />}
             <NewsStrip starts={p?.begun ? undefined : p?.steps[0]?.time} />
             <Flow p={p} />
             <div className={u.cols}><div className={u.stack}><Timeline p={p} /><Trust p={p} /></div><div className={u.stack}><Stories p={p} /><Market p={p} /></div></div>
